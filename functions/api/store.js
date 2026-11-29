@@ -39,7 +39,6 @@ function cleanProduct(p, i) {
     description: str(p.description, 1500),
   };
   if (old > 0) out.oldPrice = old;
-  if (o.h) out.h = true;
   return out;
 }
 function cleanOffer(o, i) {
@@ -55,6 +54,7 @@ function cleanOffer(o, i) {
     badge: str(o.badge, 120),
   };
   if (old > 0) out.oldPrice = old;
+  if (o.h) out.h = true;
   return out;
 }
 
