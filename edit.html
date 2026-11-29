@@ -259,6 +259,7 @@ function renderDesign(){
  h+='<div class="card"><h2>الخطوط</h2><label>خط العناوين</label>'+sel("d_font_h",FONTL,G.fonts.heading)+'<label>خط الكلام</label>'+sel("d_font_b",FONTL,G.fonts.body)+'<label>حجم الكتابة في الموقع كله ('+(G.scale||100)+'%)</label><input type="range" id="d_scale" min="80" max="130" step="5" value="'+(G.scale||100)+'"><div class="note">الخطوط بتتحمل من Google Fonts (مجانية).</div></div>';
  h+='<div class="card"><h2>الأشكال</h2><label>شكل الأزرار</label>'+sel("d_btn",[["","الأصلي"],["pill","كبسولة"],["round","مستدير"],["square","حاد"]],G.btn)+'<label>شكل حواف الكروت</label>'+sel("d_rad",[["","الأصلي"],["square","حاد"],["mid","متوسط"],["round","مستدير جدا"]],G.cardRadius)+'<label>ظل الكروت</label>'+sel("d_shadow",[["","الأصلي"],["none","بدون"],["soft","خفيف"],["strong","قوي"]],G.shadow)+'<label>إطار الكروت</label>'+sel("d_border",[["","الأصلي"],["off","بدون إطار"],["on","إطار ذهبي"]],G.border)+'</div>';
  h+='<div class="card"><h2>متقدم: CSS حر</h2><div class="note">للي يعرف CSS. بيتطبق على الموقع كله.</div><textarea dir="ltr" id="d_css" style="min-height:110px">'+esc(G.customCss||"")+'</textarea></div>';
+ h+='<div class="card"><h2>رجوع للأصل</h2><div class="note">بيمسح كل تعديلاتك (الأسعار والنصوص والتصميم والبلوكات) والموقع يرجع زي ما كان في الأول. الطلبات والصور المرفوعة مش بتتأثر.</div><button type="button" class="del" data-act2="resetall">↺ رجّع الموقع للأصل</button></div>';
  $("design").innerHTML=h;
 }
 /* ---------- orders ---------- */
@@ -293,6 +294,7 @@ document.addEventListener("click",function(ev){
  if(b.hasAttribute("data-hide")||t.hasAttribute&&t.hasAttribute("data-hide")){var el=t.hasAttribute("data-hide")?t:b,k2=el.getAttribute("data-hide"),H=S.extras.hidden,ix=H.indexOf(k2);if(el.checked&&ix>=0)H.splice(ix,1);if(!el.checked&&ix<0)H.push(k2);return}
  if(d("data-act2")==="clearall"){if(!confirm("ده هيخفي كل الأجزاء الأصلية من الصفحة (تقدر ترجعها). متأكد؟"))return;sync();MOV.forEach(function(k){if(S.extras.hidden.indexOf(k)<0)S.extras.hidden.push(k)});renderLayout();return}
  if(d("data-act2")==="restoreall"){sync();S.extras.hidden=S.extras.hidden.filter(function(k){return MOV.indexOf(k)<0});renderLayout();return}
+ if(d("data-act2")==="resetall"){if(!confirm("متأكد؟ ده هيمسح كل تعديلاتك ويرجع الموقع للأصل."))return;fetch("/api/store",{method:"DELETE",headers:{"x-admin-password":$("pw").value}}).then(function(r){show(r.status===200?"✅ الموقع رجع للأصل. حدّث الصفحة.":"❌ فشل","ok");if(r.status===200)setTimeout(function(){location.reload()},1200)});return}
  if(d("data-act2")==="reloadord"){loadOrders();return}
  if(b.hasAttribute("data-orddel")){if(!confirm("تحذف الطلب ده؟"))return;fetch("/api/orders?key="+encodeURIComponent(d("data-orddel")),{method:"DELETE",headers:{"x-admin-password":$("pw").value}}).then(function(){loadOrders()});return}
  if(b.hasAttribute("data-up")){var tid=d("data-up"),rd=d("data-redraw");pick(false,function(u){sync();var e2=$(tid);if(e2)e2.value=u[0];if(rd!==null&&rd!==undefined){var idx=+rd;sync();renderBlocks()}else{var th=e2&&e2.previousElementSibling;}});return}
