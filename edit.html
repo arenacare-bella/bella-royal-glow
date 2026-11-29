@@ -78,6 +78,8 @@ function renderProducts(){
 function renderOffers(){
  var h='<div class="card"><h2>العروض</h2><div class="note">كل عرض بيظهر كارت وفي قائمة الطلب. تقدر تضيف عروض جديدة (مثلا منتج تاني كعرض).</div>';
  S.offers.forEach(function(o,i){h+='<div class="item"><b>'+esc(o.title||'عرض')+'</b>'+fld('العنوان','o'+i+'t',o.title||'')+fld('الوصف الصغير','o'+i+'s',o.subtitle||'')+'<div class="row"><div>'+fld('السعر','o'+i+'p',o.price,'num')+'</div><div>'+fld('قبل الخصم','o'+i+'o',o.oldPrice||'','num')+'</div></div>'+fld('الشارة','o'+i+'b',o.badge||'')+'<button class="del" data-act="deloffer" data-i="'+i+'">🗑 حذف العرض</button></div>'});
+
+ if(!S.offers.length)h+='<div class="item" style="text-align:center;color:#888">مفيش عروض. قسم العروض مخفي من الموقع ونموذج الطلب شغال من غير عروض. اضغط إضافة عرض ويرجع مكانه.</div>';
  h+='<button class="add" data-act="addoffer">➕ إضافة عرض</button></div>';
  $("offers").innerHTML=h;
 }
@@ -93,7 +95,7 @@ document.addEventListener("click",function(ev){
  var b=ev.target.closest&&ev.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act"),i=+b.getAttribute("data-i"),k=b.getAttribute("data-k");
  sync();
  if(a==="addoffer"){S.offers.push({id:"o"+Date.now().toString(36),title:"عرض جديد",subtitle:"",price:0,oldPrice:"",badge:""});renderOffers()}
- if(a==="deloffer"){if(S.offers.length<=1){show("ده آخر عرض، لازم يفضل عرض واحد على الأقل (نموذج الطلب محتاج عرض). لو مش عايز كروت العروض تظهر اخفي قسم العروض من تبويب بناء الصفحة. أو عدّل العرض ده بدل ما تحذفه.","err");return}ask("تحذف العرض ده؟",function(){S.offers.splice(i,1);renderOffers();show("اتحذف. اضغط حفظ عشان يتطبق على الموقع.","ok")})}
+ if(a==="deloffer"){ask("تحذف العرض ده؟",function(){S.offers.splice(i,1);renderOffers();show("اتحذف. اضغط حفظ عشان يتطبق على الموقع.","ok")})}
  if(a==="addlist"){var L=LISTS.filter(function(x){return x.k===k})[0],o={};L.fields.forEach(function(f){o[f[0]]=""});S.extras[k].push(o);renderLists()}
  if(a==="dellist"){ask("تحذف العنصر ده؟",function(){S.extras[k].splice(i,1);renderLists();show("اتحذف. اضغط حفظ عشان يتطبق على الموقع.","ok")})}
 });
