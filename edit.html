@@ -11,7 +11,8 @@ input[type=text],input[type=number],input[type=password],textarea{width:100%;fon
 textarea{min-height:80px}
 button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:12px;padding:12px;width:100%;cursor:pointer}
 .go{background:#b03060;color:#fff}.alt{background:#eee;color:#333}.del{background:#fde4e4;color:#a11;font-size:14px;padding:8px;margin-top:8px}.add{background:#e9f4ff;color:#135;margin-top:6px}
-#msg{margin:10px 0;padding:10px;border-radius:10px;display:none;font-size:15px}
+#msg{position:fixed;top:10px;left:10px;right:10px;max-width:540px;margin:0 auto;z-index:100;padding:12px 14px;border-radius:12px;display:none;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}#dlg>div{background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%}#dlg p{margin:0 0 14px;font-size:17px;line-height:1.6}#dlg .row button{padding:12px}
 .ok{background:#e2f6e6;color:#17612a}.err{background:#fde4e4;color:#a11}
 .row{display:flex;gap:10px}.row>div{flex:1}.thumb{max-width:90px;max-height:90px;border-radius:8px;display:block;margin:6px 0}
 .chk{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:16px}.chk input{width:22px;height:22px}
@@ -35,7 +36,7 @@ input[type=range]{width:100%}
 <div style="height:10px"></div>
 <button class="go" id="open">دخول</button>
 </div>
-<div id="msg"></div>
+<div id="msg"></div><div id="dlg"><div><p id="dlgt"></p><div class="row"><div><button type="button" class="alt" id="dlgn">لا</button></div><div><button type="button" class="go" id="dlgy">أيوه</button></div></div></div></div>
 <div id="form" style="display:none">
 <div class="tabs" id="tabs"></div>
 <div class="tab" data-tab="content"><div id="products"></div><div id="offers"></div><div id="lists"></div><div id="sections"></div><div id="meta"></div><div id="texts"></div></div>
@@ -58,7 +59,8 @@ var LISTS=[
  {k:"faq",title:"الأسئلة الشائعة",fields:[["q","السؤال"],["a","الإجابة"]],name:"سؤال"}];
 var SECS=[["offers","العروض"],["benefits","فوائد المنتج"],["why","ليه تختاري بيلا"],["details","تفاصيل المنتج"],["reviews","آراء العملاء"],["faq","الأسئلة الشائعة"],["order","نموذج الطلب"],["contact","التواصل"]];
 var S=null,scan={texts:[],images:[],links:[],title:"",desc:""},cur={texts:{},images:{},links:{},meta:{}},$=function(i){return document.getElementById(i)};
-function show(t,c){var m=$("msg");m.textContent=t;m.className=c;m.style.display="block"}
+var _mt=null;function show(t,c){var m=$("msg");m.textContent=t;m.className=c;m.style.display="block";clearTimeout(_mt);_mt=setTimeout(function(){m.style.display="none"},c==="err"?9000:5000)}
+function ask(t,yes){$("dlgt").textContent=t;$("dlg").style.display="flex";$("dlgy").onclick=function(){$("dlg").style.display="none";yes()};$("dlgn").onclick=function(){$("dlg").style.display="none"}}
 function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function val(id){var e=$(id);return e?e.value:""}
 function fld(label,id,v,type){return '<label for="'+id+'">'+label+'</label>'+(type==="area"?'<textarea id="'+id+'">'+esc(v)+'</textarea>':'<input id="'+id+'" '+(type==="num"?'type="number" inputmode="decimal" min="0"':'type="text"')+' value="'+esc(v)+'">')}
@@ -91,9 +93,9 @@ document.addEventListener("click",function(ev){
  var b=ev.target.closest&&ev.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act"),i=+b.getAttribute("data-i"),k=b.getAttribute("data-k");
  sync();
  if(a==="addoffer"){S.offers.push({id:"o"+Date.now().toString(36),title:"عرض جديد",subtitle:"",price:0,oldPrice:"",badge:""});renderOffers()}
- if(a==="deloffer"){if(S.offers.length<=1){show("لازم يفضل عرض واحد على الأقل","err");return}if(confirm("تحذف العرض ده؟")){S.offers.splice(i,1);renderOffers()}}
+ if(a==="deloffer"){if(S.offers.length<=1){show("ده آخر عرض، لازم يفضل عرض واحد على الأقل (نموذج الطلب محتاج عرض). لو مش عايز كروت العروض تظهر اخفي قسم العروض من تبويب بناء الصفحة. أو عدّل العرض ده بدل ما تحذفه.","err");return}ask("تحذف العرض ده؟",function(){S.offers.splice(i,1);renderOffers();show("اتحذف. اضغط حفظ عشان يتطبق على الموقع.","ok")})}
  if(a==="addlist"){var L=LISTS.filter(function(x){return x.k===k})[0],o={};L.fields.forEach(function(f){o[f[0]]=""});S.extras[k].push(o);renderLists()}
- if(a==="dellist"){if(confirm("تحذف العنصر ده؟")){S.extras[k].splice(i,1);renderLists()}}
+ if(a==="dellist"){ask("تحذف العنصر ده؟",function(){S.extras[k].splice(i,1);renderLists();show("اتحذف. اضغط حفظ عشان يتطبق على الموقع.","ok")})}
 });
 function skipText(t){
  if(!t||t.length>600||/^[\d.,\s]+(EGP|جنيه)?$/i.test(t)||/^خصم\s*\d+\s*%/.test(t)||(/EGP/.test(t)&&/\d/.test(t)&&t.length<30))return true;
@@ -285,18 +287,18 @@ document.addEventListener("click",function(ev){
  if(d("data-preset")!==null&&d("data-preset")!==undefined&&b.hasAttribute("data-preset")){var p=PRESETS[+d("data-preset")];sync();G.colors={};if(p[1])for(var k in p[1])G.colors[k]=p[1][k];renderDesign();return}
  if(b.hasAttribute("data-mv")){sync();var L=full(),i=+d("data-mv"),dl=+d("data-d"),j=i+dl;if(j<0||j>=L.length)return;var x=L[i];L[i]=L[j];L[j]=x;G.layout=L;renderLayout();return}
  if(b.hasAttribute("data-badd")){sync();var ty=v("newtype")||"text",nb={id:uid(),type:ty,title:ty==="banner"?"عنوان البانر":ty==="text"||ty==="cards"||ty==="faq"||ty==="gallery"||ty==="image"?"عنوان جديد":"",text:ty==="text"?"اكتب هنا...":"",image:"",btnText:ty==="button"?"اطلب الآن":"",btnLink:ty==="button"?"#order":"",bg:"",color:"",align:"center",html:"",width:100,round:"mid",pad:"m",cols:"2",items:ty==="cards"?[{t:"كارت 1",d:"وصف",q:"",a:"",image:""}]:ty==="faq"?[{t:"",d:"",q:"سؤال؟",a:"إجابة",image:""}]:[]};BL.push(nb);G.layout=full();renderPage();show("اتضاف البلوك في آخر الصفحة (قبل الفوتر). انقله من 'ترتيب الصفحة'.","ok");return}
- if(b.hasAttribute("data-bdel")){if(!confirm("تحذف البلوك ده؟"))return;sync();var bb=BL.splice(+d("data-bdel"),1)[0];G.layout=full().filter(function(k){return k!=="b:"+bb.id});renderPage();return}
+ if(b.hasAttribute("data-bdel")){var bi=+d("data-bdel");ask("تحذف البلوك ده؟",function(){sync();var bb=BL.splice(bi,1)[0];G.layout=full().filter(function(k){return k!=="b:"+bb.id});renderPage()});return}
  if(b.hasAttribute("data-bdup")){sync();var o=BL[+d("data-bdup")],c=JSON.parse(JSON.stringify(o));c.id=uid();BL.splice(+d("data-bdup")+1,0,c);var L2=full().filter(function(k){return k!=="b:"+c.id}),at=L2.indexOf("b:"+o.id);L2.splice(at+1,0,"b:"+c.id);G.layout=L2;renderPage();return}
  if(b.hasAttribute("data-itadd")){sync();var bk=BL[+d("data-itadd")];bk.items=bk.items||[];bk.items.push(bk.type==="faq"?{t:"",d:"",q:"سؤال جديد؟",a:"",image:""}:{t:"كارت جديد",d:"",q:"",a:"",image:""});renderBlocks();return}
  if(b.hasAttribute("data-itdel")){sync();BL[+d("data-itdel")].items.splice(+d("data-j"),1);renderBlocks();return}
  if(b.hasAttribute("data-ffadd")){sync();FF.push({label:"خانة جديدة",type:"text",options:"",placeholder:"",required:false});renderFF();return}
  if(b.hasAttribute("data-ffdel")){sync();FF.splice(+d("data-ffdel"),1);renderFF();return}
  if(b.hasAttribute("data-hide")||t.hasAttribute&&t.hasAttribute("data-hide")){var el=t.hasAttribute("data-hide")?t:b,k2=el.getAttribute("data-hide"),H=S.extras.hidden,ix=H.indexOf(k2);if(el.checked&&ix>=0)H.splice(ix,1);if(!el.checked&&ix<0)H.push(k2);return}
- if(d("data-act2")==="clearall"){if(!confirm("ده هيخفي كل الأجزاء الأصلية من الصفحة (تقدر ترجعها). متأكد؟"))return;sync();MOV.forEach(function(k){if(S.extras.hidden.indexOf(k)<0)S.extras.hidden.push(k)});renderLayout();return}
+ if(d("data-act2")==="clearall"){ask("ده هيخفي كل الأجزاء الأصلية من الصفحة (تقدر ترجعها). متأكد؟",function(){sync();MOV.forEach(function(k){if(S.extras.hidden.indexOf(k)<0)S.extras.hidden.push(k)});renderLayout()});return}
  if(d("data-act2")==="restoreall"){sync();S.extras.hidden=S.extras.hidden.filter(function(k){return MOV.indexOf(k)<0});renderLayout();return}
- if(d("data-act2")==="resetall"){if(!confirm("متأكد؟ ده هيمسح كل تعديلاتك ويرجع الموقع للأصل."))return;fetch("/api/store",{method:"DELETE",headers:{"x-admin-password":$("pw").value}}).then(function(r){show(r.status===200?"✅ الموقع رجع للأصل. حدّث الصفحة.":"❌ فشل","ok");if(r.status===200)setTimeout(function(){location.reload()},1200)});return}
+ if(d("data-act2")==="resetall"){ask("متأكد؟ ده هيمسح كل تعديلاتك ويرجع الموقع للأصل.",function(){fetch("/api/store",{method:"DELETE",headers:{"x-admin-password":$("pw").value}}).then(function(r){show(r.status===200?"✅ الموقع رجع للأصل. حدّث الصفحة.":"❌ فشل","ok");if(r.status===200)setTimeout(function(){location.reload()},1200)})});return}
  if(d("data-act2")==="reloadord"){loadOrders();return}
- if(b.hasAttribute("data-orddel")){if(!confirm("تحذف الطلب ده؟"))return;fetch("/api/orders?key="+encodeURIComponent(d("data-orddel")),{method:"DELETE",headers:{"x-admin-password":$("pw").value}}).then(function(){loadOrders()});return}
+ if(b.hasAttribute("data-orddel")){var ok=d("data-orddel");ask("تحذف الطلب ده؟",function(){fetch("/api/orders?key="+encodeURIComponent(ok),{method:"DELETE",headers:{"x-admin-password":$("pw").value}}).then(function(){loadOrders()})});return}
  if(b.hasAttribute("data-up")){var tid=d("data-up"),rd=d("data-redraw");pick(false,function(u){sync();var e2=$(tid);if(e2)e2.value=u[0];if(rd!==null&&rd!==undefined){var idx=+rd;sync();renderBlocks()}else{var th=e2&&e2.previousElementSibling;}});return}
  if(b.hasAttribute("data-upg")){var gi=+d("data-upg");sync();pick(true,function(us){sync();us.forEach(function(u){BL[gi].items.push({t:"",d:"",q:"",a:"",image:u})});renderBlocks()});return}
  if(b.hasAttribute("data-clr-img")){var e3=$(d("data-clr-img"));e3.value="none";show("الصورة هتتخفي بعد ما تضغط حفظ.","ok");return}
