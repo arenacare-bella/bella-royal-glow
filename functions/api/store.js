@@ -193,7 +193,9 @@ export async function onRequest({ request, env }) {
     const links = cleanMap(body.links, urlOk, 60);
     const meta = { title: str(body.meta && body.meta.title, 200), description: str(body.meta && body.meta.description, 500) };
     const blocks = cleanBlocks(body.blocks);
-    await env.BELLA_KV.put("store", JSON.stringify({ products, offers, texts, images, links, meta, extras: cleanExtras(body.extras), blocks, formFields: cleanFields(body.formFields), design: cleanDesign(body.design, blocks.map((b) => b.id)), savedAt: new Date().toISOString() }));
+    try {
+  await env.BELLA_KV.put("store", JSON.stringify({ products, offers, texts, images, links, meta, extras: cleanExtras(body.extras), blocks, formFields: cleanFields(body.formFields), design: cleanDesign(body.design, blocks.map((b) => b.id)), savedAt: new Date().toISOString() }));
+    } catch (e) { return reply({ error: "kv_write_failed", detail: String((e && e.message) || e).slice(0, 200) }, 503); }
     return reply({ ok: true });
   }
   return reply({ error: "method_not_allowed" }, 405);
