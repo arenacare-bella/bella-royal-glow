@@ -96,7 +96,7 @@ function renderAll(){renderProducts();renderOffers();renderLists()}
 document.addEventListener("click",function(ev){
  var b=ev.target.closest&&ev.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act"),i=+b.getAttribute("data-i"),k=b.getAttribute("data-k");
  sync();
- if(a==="addoffer"){S.offers.push({id:"o"+Date.now().toString(36),title:"عرض جديد",subtitle:"",price:0,oldPrice:"",badge:""});renderOffers()}
+ if(a==="addoffer"){var was0=!S.offers.length;S.offers.push({id:"o"+Date.now().toString(36),title:"عرض جديد",subtitle:"",price:0,oldPrice:"",badge:""});if(was0&&S.extras.hidden.indexOf("offers")>=0){S.extras.hidden=S.extras.hidden.filter(function(x){return x!=="offers"});var c0=$("sec_offers");if(c0)c0.checked=true;show("قسم العروض كان مخفي، رجّعته يظهر تاني. اضغط حفظ.","ok")}renderOffers()}
  if(a==="hideoffer"){S.offers[i].h=!S.offers[i].h;renderOffers();show(S.offers[i].h?"اتخفى من الموقع (الداتا فاضلة). اضغط حفظ.":"هيظهر تاني. اضغط حفظ.","ok")}
  if(a==="hidelist"){var it0=S.extras[k][i];it0.h=it0.h?"":"1";renderLists();show(it0.h?"اتخفى من الموقع (الداتا فاضلة). اضغط حفظ.":"هيظهر تاني. اضغط حفظ.","ok")}
  if(a==="deloffer"){ask("تحذف العرض ده؟",function(){S.offers.splice(i,1);renderOffers();show("اتحذف. اضغط حفظ عشان يتطبق على الموقع.","ok")})}
