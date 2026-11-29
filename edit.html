@@ -18,6 +18,15 @@ button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:12px;p
 .note{font-size:13px;color:#777;margin:4px 0}
 #bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 16px;box-shadow:0 -2px 10px rgba(0,0,0,.1);display:none}
 #bar button{max-width:528px;display:block;margin:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding-bottom:4px;position:sticky;top:0;background:#faf5f6;z-index:5;padding-top:6px}
+.tabs button{width:auto;white-space:nowrap;padding:9px 14px;font-size:14px;background:#fff;color:#555;border:1px solid #e3c9d2}.tabs button.on{background:#b03060;color:#fff;border-color:#b03060}
+.crow{display:flex;gap:8px;align-items:center}.crow input[type=color]{width:56px;height:42px;padding:2px;border:1px solid #d8c9ce;border-radius:10px;background:#fff}.crow button{width:auto;padding:8px 12px;font-size:13px;background:#eee;color:#333}
+select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #d8c9ce;border-radius:10px;background:#fff}
+.mini{width:auto!important;padding:8px 12px!important;font-size:14px!important;display:inline-block}.mini.alt{background:#eee}
+.lrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0e4e8}.lrow .nm{flex:1;font-size:15px}.lrow button{width:44px;padding:8px 0;font-size:16px}
+.pre{display:flex;gap:8px;flex-wrap:wrap}.pre button{width:auto;font-size:14px;padding:9px 12px;color:#fff}
+.ord{border:1px solid #ecd9e0;border-radius:10px;padding:10px;margin:8px 0;font-size:14px;line-height:1.7}
+input[type=range]{width:100%}
 </style></head><body>
 <h1>تعديل الموقع</h1>
 <div class="card" id="login">
@@ -28,8 +37,12 @@ button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:12px;p
 </div>
 <div id="msg"></div>
 <div id="form" style="display:none">
-<div id="products"></div><div id="offers"></div><div id="lists"></div><div id="sections"></div>
-<div id="meta"></div><div id="texts"></div><div id="images"></div><div id="links"></div>
+<div class="tabs" id="tabs"></div>
+<div class="tab" data-tab="content"><div id="products"></div><div id="offers"></div><div id="lists"></div><div id="sections"></div><div id="meta"></div><div id="texts"></div></div>
+<div class="tab" data-tab="images" style="display:none"><div id="images"></div><div id="links"></div></div>
+<div class="tab" data-tab="page" style="display:none"><div id="layout"></div><div id="blocks"></div><div id="fform"></div></div>
+<div class="tab" data-tab="design" style="display:none"><div id="design"></div></div>
+<div class="tab" data-tab="orders" style="display:none"><div id="orders"></div></div>
 <a href="/" target="_blank"><button class="alt" type="button">فتح الموقع</button></a>
 </div>
 <div id="bar"><button class="go" id="save">💾 حفظ</button></div>
@@ -72,9 +85,6 @@ function renderLists(){
   S.extras[L.k].forEach(function(it,i){h+='<div class="item">';L.fields.forEach(function(f){h+=fld(f[1],L.k+"_"+i+"_"+f[0],it[f[0]]||"",(f[0]==="c"||f[0]==="a"||f[0]==="d")?"area":"")});h+='<button class="del" data-act="dellist" data-k="'+L.k+'" data-i="'+i+'">🗑 حذف</button></div>'});
   h+='<button class="add" data-act="addlist" data-k="'+L.k+'">➕ إضافة '+L.name+'</button></div>'});
  $("lists").innerHTML=h;
- h='<div class="card"><h2>إظهار وإخفاء أقسام الموقع</h2><div class="note">شيل العلامة عشان تخفي القسم كله. (لو خبيت "نموذج الطلب" العملاء مش هيقدروا يطلبوا من الصفحة)</div>';
- SECS.forEach(function(s){h+='<label class="chk"><input type="checkbox" id="sec_'+s[0]+'"'+(S.extras.hidden.indexOf(s[0])<0?' checked':'')+'> '+s[1]+'</label>'});
- $("sections").innerHTML=h+'</div>';
 }
 function renderAll(){renderProducts();renderOffers();renderLists()}
 document.addEventListener("click",function(ev){
@@ -108,7 +118,7 @@ function buildExtra(sc){
  sc.texts.forEach(function(t,i){h+=fld(esc(t.length>60?t.slice(0,60)+"…":t),'t'+i,cur.texts[t]||t,t.length>70?"area":"")});
  $("texts").innerHTML=h+'</div>';
  h='<div class="card"><h2>الصور</h2><div class="note">حط لينك مباشر للصورة الجديدة يبدأ بـ https://</div>';
- sc.images.forEach(function(t,i){h+='<img class="thumb" src="'+esc(t)+'" alt="">'+fld('لينك الصورة','i'+i,cur.images[t]||t)});
+ sc.images.forEach(function(t,i){h+='<img class="thumb" src="'+esc(cur.images[t]&&cur.images[t]!=="none"?cur.images[t]:t)+'" alt="">'+fld('لينك الصورة','i'+i,cur.images[t]||t)+'<button class="add mini" data-up="i'+i+'">📷 رفع صورة من التليفون</button> <button class="del mini" data-clr-img="i'+i+'">🗑 إخفاء الصورة</button> <button class="alt mini" data-orig-img="i'+i+'" data-v="'+esc(t)+'">↺ الأصلية</button>'});
  $("images").innerHTML=h+'</div>';
  h='<div class="card"><h2>الأرقام واللينكات (واتساب، تليفون، سوشيال)</h2><div class="note">مثال: tel:+2010... أو https://wa.me/2010...</div>';
  sc.links.forEach(function(t,i){h+=fld(esc(t.length>50?t.slice(0,50)+"…":t),'l'+i,cur.links[t]||t)});
@@ -134,7 +144,7 @@ $("open").onclick=function(){
   S={products:JSON.parse(JSON.stringify(has?d.products:DEFAULTS.products)),offers:JSON.parse(JSON.stringify(has?d.offers:DEFAULTS.offers)),extras:{hidden:(d.extras&&d.extras.hidden)||[]}};
   LISTS.forEach(function(L){S.extras[L.k]=JSON.parse(JSON.stringify((d.extras&&d.extras[L.k])||LISTDEF[L.k]))});
   cur={texts:d.texts||{},images:d.images||{},links:d.links||{},meta:d.meta||{}};
-  renderAll();
+  renderAll();if(window.afterLoad)afterLoad(d);
   var fr=document.createElement("iframe");fr.style.cssText="position:absolute;width:1100px;height:800px;left:-5000px;top:0;visibility:hidden";fr.src="/?raw=1";
   fr.onload=function(){setTimeout(function(){
    try{buildExtra(scanSite(fr.contentDocument))}catch(e){show("مقدرتش أقرا باقي نصوص الموقع، بس الباقي يتعدل عادي","err")}
@@ -144,13 +154,158 @@ $("open").onclick=function(){
 };
 $("save").onclick=function(){
  var b=$("save");b.disabled=true;b.textContent="بيحفظ...";
- fetch("/api/store",{method:"PUT",headers:{"content-type":"application/json","x-admin-password":$("pw").value},body:JSON.stringify(collect())})
+ var body;try{body=JSON.stringify(collect())}catch(e){b.disabled=false;b.textContent="💾 حفظ";show("❌ "+e.message+" محفظش حاجة.","err");window.scrollTo(0,0);return}
+ fetch("/api/store",{method:"PUT",headers:{"content-type":"application/json","x-admin-password":$("pw").value},body:body})
  .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
   b.disabled=false;b.textContent="💾 حفظ";
   if(x.s===200)show("✅ تم الحفظ. التعديل ظاهر دلوقتي لكل الناس (حدّث الموقع لو فاتح)","ok");
   else if(x.s===401)show("❌ الرقم السري غلط. محفظش حاجة.","err");
-  else show("❌ في مشكلة في الأرقام أو الخانات. محفظش حاجة.","err");
+  else show("❌ في مشكلة في الأرقام أو الخانات (السعر لازم يكون أكبر من صفر). محفظش حاجة.","err");
   window.scrollTo(0,0);
  }).catch(function(){b.disabled=false;b.textContent="💾 حفظ";show("❌ مفيش نت أو مشكلة. محفظش حاجة.","err")})
 };
-</script></body></html>
+</script><script>
+(function(){
+var NAMES={hero:"الصورة الرئيسية (الهيرو)",trust:"الشريط الصغير تحت الصورة",offers:"العروض",benefits:"فوائد المنتج",why:"ليه تختاري بيلا",details:"تفاصيل المنتج",reviews:"آراء العملاء",faq:"الأسئلة الشائعة",order:"نموذج الطلب",contact:"التواصل"};
+var MOV=["hero","trust","offers","benefits","why","details","reviews","faq","order","contact"];
+var FIXED=[["header","الهيدر العلوي"],["footer","الفوتر"],["float","أزرار الاتصال والواتساب العائمة"],["sticky","شريط الطلب السفلي (موبايل)"]];
+var TYPES={text:"نص",image:"صورة",gallery:"معرض صور",banner:"بانر",cards:"كروت",faq:"أسئلة وأجوبة",button:"زر",spacer:"مسافة فاضية",html:"كود حر (HTML)"};
+var FONTL=[["","الأصلي"],["cairo","Cairo (عربي)"],["tajawal","Tajawal (عربي)"],["almarai","Almarai (عربي)"],["amiri","Amiri (عربي كلاسيك)"],["changa","Changa (عربي)"],["reemkufi","Reem Kufi (عربي)"],["playfair","Playfair Display"],["cormorant","Cormorant Garamond"],["poppins","Poppins"],["montserrat","Montserrat"],["lora","Lora"],["jost","Jost"]];
+var PRESETS=[["وردي ملكي (الأصلي)",null,"#c9446f"],["أسود وذهبي",{primary:"#1c1c1c",primary2:"#3a3a3a",gold:"#c9a24b",bg:"#faf7f0",text:"#1c1c1c",btnText:"#ffffff"},"#1c1c1c"],["أخضر طبيعي",{primary:"#2f7d5b",primary2:"#4aa57f",gold:"#b9c78a",bg:"#f6faf6",text:"#1f3a2d",btnText:"#ffffff"},"#2f7d5b"],["أزرق هادي",{primary:"#2b6cb0",primary2:"#4c9be8",gold:"#9cc3ea",bg:"#f5f9fd",text:"#1b2a3a",btnText:"#ffffff"},"#2b6cb0"],["بنفسجي",{primary:"#7c3aed",primary2:"#a66bff",gold:"#d8b4fe",bg:"#fbf8ff",text:"#2a1a4a",btnText:"#ffffff"},"#7c3aed"]];
+var COLS=[["primary","اللون الأساسي (عناوين وروابط)","#c9446f"],["primary2","نهاية تدرج اللون الأساسي","#e0457b"],["btnBg","لون الأزرار (لو عايزه مختلف)","#c9446f"],["btnBg2","نهاية تدرج الأزرار","#e0457b"],["btnText","لون كلام الأزرار","#ffffff"],["bg","لون خلفية الصفحة","#fffaf8"],["text","لون الكلام","#3a1f2b"],["gold","لون الإطارات والتفاصيل (الذهبي)","#c8a45a"],["cardBg","لون خلفية الكروت","#ffffff"]];
+var G={colors:{},fonts:{},sectionBg:{},layout:[]},BL=[],FF=[],$=function(i){return document.getElementById(i)};
+function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function v(id){var e=$(id);return e?e.value:null}
+function uid(){return "b"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function colorF(id,label,val,def){var set=!!val;return '<label>'+label+'</label><div class="crow"><input type="color" id="'+id+'" value="'+(val||def||"#ffffff")+'" data-set="'+(set?1:0)+'" data-def="'+(def||"#ffffff")+'"><span class="note" id="'+id+'_s">'+(set?"مفعّل":"الأصلي")+'</span><button type="button" data-clr="'+id+'">↺ الأصلي</button></div>'}
+function colorV(id){var e=$(id);return e&&e.getAttribute("data-set")==="1"?e.value:""}
+document.addEventListener("input",function(ev){var e=ev.target;if(e&&e.type==="color"){e.setAttribute("data-set","1");var s=$(e.id+"_s");if(s)s.textContent="مفعّل"}});
+function sel(id,opts,cur){return '<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur||"")?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>'}
+function full(){var l=G.layout.filter(function(k){return k.indexOf("b:")===0?BL.some(function(b){return "b:"+b.id===k}):MOV.indexOf(k)>=0});MOV.forEach(function(k){if(l.indexOf(k)<0)l.push(k)});BL.forEach(function(b){if(l.indexOf("b:"+b.id)<0)l.push("b:"+b.id)});return l}
+function blk(id){return BL.filter(function(b){return b.id===id})[0]}
+function bname(b){return "🧩 "+(TYPES[b.type]||b.type)+(b.title?" — "+b.title.slice(0,24):"")}
+/* ---------- state sync ---------- */
+function syncNew(){
+ if($("d_font_h")){
+  COLS.forEach(function(c){G.colors[c[0]]=colorV("c_"+c[0])});
+  G.fonts={heading:v("d_font_h"),body:v("d_font_b")};G.scale=+v("d_scale")||100;G.btn=v("d_btn");G.cardRadius=v("d_rad");G.shadow=v("d_shadow");G.border=v("d_border");G.customCss=v("d_css")||"";
+ }
+ if($("layout")&&$("layout").getAttribute("data-r")){G.sectionBg=G.sectionBg||{};full().concat(FIXED.map(function(f){return f[0]})).forEach(function(k){var e=$("lb_"+k.replace(":","_"));if(e){if(e.getAttribute("data-set")==="1")G.sectionBg[k]=e.value;else delete G.sectionBg[k]}})}
+ BL.forEach(function(b,i){var p="bk"+i+"_";if(!$(p+"ty"))return;
+  ["title","text","btnText","btnLink","html","image"].forEach(function(f){var x=v(p+f);if(x!==null)b[f]=x});
+  ["align","pad","round","cols"].forEach(function(f){var x=v(p+f);if(x!==null)b[f]=x});
+  var w=v(p+"width");if(w!==null)b.width=+w;b.bg=colorV(p+"bg");b.color=colorV(p+"col");
+  (b.items||[]).forEach(function(it,j){["t","d","q","a","image"].forEach(function(f){var x=v(p+"i"+j+f);if(x!==null)it[f]=x})})});
+ if($("fform")&&$("fform").getAttribute("data-r")){FF.forEach(function(f,i){var p="ff"+i+"_";if(!$(p+"l"))return;f.label=v(p+"l");f.type=v(p+"t");f.options=v(p+"o")||"";f.placeholder=v(p+"p")||"";f.required=$(p+"r").checked})}
+}
+var _sync=window.sync;window.sync=function(){_sync();syncNew()};
+var _collect=window.collect;window.collect=function(){
+ sync();var o=_collect();
+ o.products.forEach(function(p){if(!(Number(p.price)>0))throw new Error("السعر لازم يكون رقم أكبر من صفر.")});
+ o.offers.forEach(function(x){if(!(Number(x.price)>0))throw new Error("سعر العرض \""+(x.title||"")+"\" لازم يكون أكبر من صفر.")});
+ o.design=JSON.parse(JSON.stringify(G));o.design.layout=full();o.blocks=JSON.parse(JSON.stringify(BL));o.formFields=FF.filter(function(f){return (f.label||"").trim()});
+ return o};
+/* ---------- tabs ---------- */
+var TABS=[["content","المحتوى"],["images","الصور واللينكات"],["page","بناء الصفحة"],["design","التصميم"],["orders","الطلبات"]];
+function tabs(cur){$("tabs").innerHTML=TABS.map(function(t){return '<button type="button" class="'+(t[0]===cur?"on":"")+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join("");
+ [].forEach.call(document.querySelectorAll(".tab"),function(e){e.style.display=e.getAttribute("data-tab")===cur?"block":"none"});
+ if(cur==="orders"&&!$("orders").getAttribute("data-r"))loadOrders()}
+/* ---------- page tab ---------- */
+function renderLayout(){
+ var h='<div class="card"><h2>ترتيب الصفحة وإظهار/إخفاء الأجزاء</h2><div class="note">استخدم الأسهم لنقل أي جزء لفوق أو لتحت. شيل العلامة عشان تخفي الجزء. البلوكات اللي بتضيفها بتظهر هنا كمان وتتنقل زيهم.</div><div class="pre" style="margin:8px 0"><button type="button" class="alt mini" style="color:#a11" data-act2="clearall">🧹 ابدأ من صفحة فاضية (يخفي كل الأجزاء الأصلية)</button><button type="button" class="alt mini" data-act2="restoreall">↺ رجّع كل الأجزاء الأصلية</button></div>';
+ var L=full(),hid=S.extras.hidden;
+ L.forEach(function(k,i){var isb=k.indexOf("b:")===0,b=isb?blk(k.slice(2)):null,id="lb_"+k.replace(":","_"),bg=G.sectionBg[k];
+  h+='<div class="lrow"><div class="nm">'+(isb?esc(bname(b)):esc(NAMES[k]))+'</div>'+(isb?'':'<input type="checkbox" style="width:24px;height:24px" data-hide="'+k+'"'+(hid.indexOf(k)<0?" checked":"")+'>')+'<button type="button" class="alt" data-mv="'+i+'" data-d="-1">↑</button><button type="button" class="alt" data-mv="'+i+'" data-d="1">↓</button></div>';
+  h+='<div class="crow" style="padding:4px 0 8px"><span class="note" style="flex:1">لون خلفية الجزء ده</span><input type="color" id="'+id+'" value="'+(bg||"#ffffff")+'" data-set="'+(bg?1:0)+'"><button type="button" data-clr="'+id+'">↺</button></div>'});
+ h+='<div class="note" style="margin-top:10px">ثابتين فوق وتحت:</div>';
+ FIXED.forEach(function(f){var id="lb_"+f[0];h+='<div class="lrow"><div class="nm">'+f[1]+'</div><input type="checkbox" style="width:24px;height:24px" data-hide="'+f[0]+'"'+(hid.indexOf(f[0])<0?" checked":"")+'></div>';if(f[0]==="header"||f[0]==="footer"){var bg=G.sectionBg[f[0]];h+='<div class="crow" style="padding:4px 0 8px"><span class="note" style="flex:1">لون الخلفية</span><input type="color" id="'+id+'" value="'+(bg||"#ffffff")+'" data-set="'+(bg?1:0)+'"><button type="button" data-clr="'+id+'">↺</button></div>'}});
+ $("layout").innerHTML=h+'<div class="note">لو خبيت "نموذج الطلب" الزباين مش هيقدروا يطلبوا من الصفحة. الأجزاء الأصلية (العروض، الآراء...) ينفع تتخفي وتتنقل بس مش ينفع تتكرر. لو عايز أكتر من نسخة استخدم بلوك جديد.</div></div>';
+ $("layout").setAttribute("data-r","1");
+}
+function blockCard(b,i){
+ var p="bk"+i+"_",t=b.type,h='<div class="item" id="bkc'+i+'"><b>'+esc(bname(b))+'</b><input type="hidden" id="'+p+'ty" value="'+t+'">';
+ if(t!=="spacer"&&t!=="html"&&t!=="button")h+='<label>العنوان</label><input type="text" id="'+p+'title" value="'+esc(b.title)+'">';
+ if(["text","image","banner","gallery","cards"].indexOf(t)>=0)h+='<label>النص</label><textarea id="'+p+'text">'+esc(b.text)+'</textarea>';
+ if(t==="image")h+='<label>لينك الصورة</label><input type="text" dir="ltr" id="'+p+'image" value="'+esc(b.image)+'">'+(b.image?'<img class="thumb" src="'+esc(b.image)+'" alt="">':"")+'<button type="button" class="add mini" data-up="'+p+'image" data-redraw="'+i+'">📷 رفع صورة من التليفون</button><label>حجم الصورة ('+(b.width||100)+'%)</label><input type="range" min="20" max="100" step="5" id="'+p+'width" value="'+(b.width||100)+'">';
+ if(["image","gallery","cards"].indexOf(t)>=0)h+='<label>شكل حواف الصور</label>'+sel(p+"round",[["square","حاد"],["mid","مستدير"],["round","مستدير جدا"],["circle","دائري"]],b.round);
+ if(t==="gallery"||t==="cards")h+='<label>عدد الأعمدة</label>'+sel(p+"cols",[["1","1"],["2","2"],["3","3"]],b.cols);
+ if(t==="gallery"){h+='<div class="note">الصور:</div>';(b.items||[]).forEach(function(it,j){h+='<div class="item" style="padding:6px"><img class="thumb" src="'+esc(it.image)+'" alt=""><input type="hidden" id="'+p+'i'+j+'image" value="'+esc(it.image)+'"><button type="button" class="del mini" data-itdel="'+i+'" data-j="'+j+'">🗑 شيل الصورة</button></div>'});h+='<button type="button" class="add" data-upg="'+i+'">📷 إضافة صور من التليفون (تقدر تختار كذا صورة)</button>'}
+ if(t==="cards"){(b.items||[]).forEach(function(it,j){h+='<div class="item"><label>عنوان الكارت</label><input type="text" id="'+p+'i'+j+'t" value="'+esc(it.t)+'"><label>الوصف</label><textarea id="'+p+'i'+j+'d">'+esc(it.d)+'</textarea><label>صورة (اختياري)</label><input type="text" dir="ltr" id="'+p+'i'+j+'image" value="'+esc(it.image)+'"><button type="button" class="add mini" data-up="'+p+'i'+j+'image" data-redraw="'+i+'">📷 رفع صورة</button> <button type="button" class="del mini" data-itdel="'+i+'" data-j="'+j+'">🗑 حذف الكارت</button></div>'});h+='<button type="button" class="add" data-itadd="'+i+'">➕ إضافة كارت</button>'}
+ if(t==="faq"){(b.items||[]).forEach(function(it,j){h+='<div class="item"><label>السؤال</label><input type="text" id="'+p+'i'+j+'q" value="'+esc(it.q)+'"><label>الإجابة</label><textarea id="'+p+'i'+j+'a">'+esc(it.a)+'</textarea><button type="button" class="del mini" data-itdel="'+i+'" data-j="'+j+'">🗑 حذف</button></div>'});h+='<button type="button" class="add" data-itadd="'+i+'">➕ إضافة سؤال</button>'}
+ if(["text","image","banner","cards","button"].indexOf(t)>=0)h+='<label>نص الزر (سيبه فاضي لو مش عايز زر)</label><input type="text" id="'+p+'btnText" value="'+esc(b.btnText)+'"><label>لينك الزر (https://... أو tel:+20... أو #order)</label><input type="text" dir="ltr" id="'+p+'btnLink" value="'+esc(b.btnLink)+'">';
+ if(t==="html")h+='<label>كود HTML (الأكواد الخطرة بتتشال تلقائي. مسموح فيديو يوتيوب وخريطة جوجل)</label><textarea dir="ltr" id="'+p+'html" style="min-height:140px">'+esc(b.html)+'</textarea>';
+ if(t!=="html"){h+='<label>محاذاة</label>'+sel(p+"align",[["center","وسط"],["right","يمين"],["left","شمال"]],b.align)+'<label>المسافات حوالين البلوك</label>'+sel(p+"pad",[["s","صغيرة"],["m","متوسطة"],["l","كبيرة"]],b.pad);
+  h+=colorF(p+"bg","لون خلفية البلوك",b.bg,"#fdecef")+colorF(p+"col","لون الكلام",b.color,"#3a1f2b")}
+ h+='<div class="row" style="margin-top:8px"><div><button type="button" class="alt mini" style="width:100%!important" data-bdup="'+i+'">⧉ نسخ</button></div><div><button type="button" class="del" style="margin-top:0" data-bdel="'+i+'">🗑 حذف البلوك</button></div></div></div>';
+ return h;
+}
+function renderBlocks(){
+ var h='<div class="card"><h2>🧩 البلوكات (أجزاء جديدة بتضيفها بنفسك)</h2><div class="note">اختار نوع، اضغط إضافة، وبعدين انقله في المكان اللي عايزه من "ترتيب الصفحة" فوق. بعد ما تخلص اضغط حفظ.</div>';
+ BL.forEach(function(b,i){h+=blockCard(b,i)});
+ h+='<div class="row" style="margin-top:10px"><div>'+sel("newtype",Object.keys(TYPES).map(function(k){return [k,TYPES[k]]}),"text")+'</div><div><button type="button" class="add" style="margin-top:0" data-badd="1">➕ إضافة بلوك</button></div></div></div>';
+ $("blocks").innerHTML=h;
+}
+function renderFF(){
+ var h='<div class="card"><h2>خانات إضافية في نموذج الطلب</h2><div class="note">أي خانة هنا بتظهر في نموذج الطلب وبتوصلك مع الطلب في تبويب "الطلبات".</div>';
+ FF.forEach(function(f,i){var p="ff"+i+"_";h+='<div class="item"><label>اسم الخانة</label><input type="text" id="'+p+'l" value="'+esc(f.label)+'"><label>النوع</label>'+sel(p+"t",[["text","نص"],["tel","رقم تليفون"],["email","إيميل"],["number","رقم"],["textarea","نص طويل"],["select","قائمة اختيارات"]],f.type)+'<label>الاختيارات (للقائمة بس، افصل بينهم بفاصلة)</label><input type="text" id="'+p+'o" value="'+esc(f.options)+'"><label>نص إرشادي</label><input type="text" id="'+p+'p" value="'+esc(f.placeholder)+'"><label class="chk"><input type="checkbox" id="'+p+'r"'+(f.required?" checked":"")+'> إجبارية</label><button type="button" class="del" data-ffdel="'+i+'">🗑 حذف الخانة</button></div>'});
+ h+='<button type="button" class="add" data-ffadd="1">➕ إضافة خانة</button></div>';
+ $("fform").innerHTML=h;$("fform").setAttribute("data-r","1");
+}
+function renderPage(){renderLayout();renderBlocks();renderFF()}
+/* ---------- design tab ---------- */
+function renderDesign(){
+ var h='<div class="card"><h2>ألوان جاهزة</h2><div class="pre">'+PRESETS.map(function(p,i){return '<button type="button" data-preset="'+i+'" style="background:'+p[2]+'">'+p[0]+'</button>'}).join("")+'</div><div class="note">بعد ما تختار لون جاهز تقدر تعدّل أي لون تحت.</div></div>';
+ h+='<div class="card"><h2>الألوان</h2>'+COLS.map(function(c){return colorF("c_"+c[0],c[1],G.colors[c[0]],c[2])}).join("")+'</div>';
+ h+='<div class="card"><h2>الخطوط</h2><label>خط العناوين</label>'+sel("d_font_h",FONTL,G.fonts.heading)+'<label>خط الكلام</label>'+sel("d_font_b",FONTL,G.fonts.body)+'<label>حجم الكتابة في الموقع كله ('+(G.scale||100)+'%)</label><input type="range" id="d_scale" min="80" max="130" step="5" value="'+(G.scale||100)+'"><div class="note">الخطوط بتتحمل من Google Fonts (مجانية).</div></div>';
+ h+='<div class="card"><h2>الأشكال</h2><label>شكل الأزرار</label>'+sel("d_btn",[["","الأصلي"],["pill","كبسولة"],["round","مستدير"],["square","حاد"]],G.btn)+'<label>شكل حواف الكروت</label>'+sel("d_rad",[["","الأصلي"],["square","حاد"],["mid","متوسط"],["round","مستدير جدا"]],G.cardRadius)+'<label>ظل الكروت</label>'+sel("d_shadow",[["","الأصلي"],["none","بدون"],["soft","خفيف"],["strong","قوي"]],G.shadow)+'<label>إطار الكروت</label>'+sel("d_border",[["","الأصلي"],["off","بدون إطار"],["on","إطار ذهبي"]],G.border)+'</div>';
+ h+='<div class="card"><h2>متقدم: CSS حر</h2><div class="note">للي يعرف CSS. بيتطبق على الموقع كله.</div><textarea dir="ltr" id="d_css" style="min-height:110px">'+esc(G.customCss||"")+'</textarea></div>';
+ $("design").innerHTML=h;
+}
+/* ---------- orders ---------- */
+function loadOrders(){
+ $("orders").innerHTML='<div class="card">بيحمّل الطلبات...</div>';
+ fetch("/api/orders",{headers:{"x-admin-password":$("pw").value},cache:"no-store"}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
+  if(x.s!==200){$("orders").innerHTML='<div class="card">مقدرتش أحمّل الطلبات.</div>';return}
+  var o=x.j.orders||[],h='<div class="card"><h2>الطلبات ('+o.length+(x.j.more?"+":"")+')</h2><div class="note">الطلبات اللي اتعملت من الموقع بعد تفعيل الميزة دي. الأحدث فوق.</div><button type="button" class="alt mini" data-act2="reloadord">🔄 تحديث</button>';
+  if(!o.length)h+='<div class="note" style="margin-top:10px">مفيش طلبات لسه.</div>';
+  o.forEach(function(r){h+='<div class="ord"><b>'+esc(r.name)+'</b> — <a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a><br>'+esc(r.governorate)+' - '+esc(r.city)+' - '+esc(r.address)+'<br>العرض: '+esc(r.offer)+' | الكمية: '+esc(r.quantity)+(r.total?' | الإجمالي: '+esc(r.total):"")+(r.number?'<br>رقم الطلب: '+esc(r.number):"")+(r.notes?'<br>ملاحظات: '+esc(r.notes):"")+(r.extra||[]).map(function(e){return '<br>'+esc(e.l)+': '+esc(e.v)}).join("")+'<br><span class="note">'+esc(new Date(r.at).toLocaleString("ar-EG"))+'</span><br><button type="button" class="del mini" data-orddel="'+esc(r.key)+'">🗑 حذف</button></div>'});
+  $("orders").innerHTML=h+'</div>';$("orders").setAttribute("data-r","1")}).catch(function(){$("orders").innerHTML='<div class="card">مفيش نت.</div>'})
+}
+/* ---------- image upload ---------- */
+function compress(file){return new Promise(function(res,rej){var img=new Image(),u=URL.createObjectURL(file);img.onload=function(){var max=1600,r=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*r),h=Math.round(img.height*r),c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
+  var q=.85;(function go(){c.toBlob(function(b){if(!b)return rej(new Error("x"));if(b.size>1800000&&q>.4){q-=.15;return go()}res(b)},"image/jpeg",q)})()};img.onerror=function(){rej(new Error("مش قادر يقرا الصورة"))};img.src=u})}
+function upload(file){return compress(file).then(function(b){return fetch("/api/upload",{method:"POST",headers:{"x-admin-password":$("pw").value,"content-type":"image/jpeg"},body:b}).then(function(r){return r.json().then(function(j){if(r.status!==200||!j.url)throw new Error(r.status===401?"الرقم السري غلط":"الرفع فشل");return j.url})})})}
+function pick(multi,cb){var f=document.createElement("input");f.type="file";f.accept="image/*";if(multi)f.multiple=true;f.onchange=function(){var fs=[].slice.call(f.files);if(!fs.length)return;show("بيرفع "+fs.length+" صورة...","ok");Promise.all(fs.map(upload)).then(function(u){show("✅ اترفعت. لا تنسى تضغط حفظ.","ok");cb(u)}).catch(function(e){show("❌ "+e.message,"err")})};f.click()}
+/* ---------- events ---------- */
+document.addEventListener("click",function(ev){
+ var t=ev.target,b=t.closest&&t.closest("button,[data-hide]");if(!b)return;var d=function(a){return b.getAttribute(a)};
+ if(d("data-tab")&&b.parentNode.id==="tabs"){syncNew();tabs(d("data-tab"));window.scrollTo(0,0);return}
+ if(d("data-clr")){var e=$(d("data-clr"));e.setAttribute("data-set","0");e.value=e.getAttribute("data-def")||"#ffffff";var s=$(e.id+"_s");if(s)s.textContent="الأصلي";return}
+ if(d("data-preset")!==null&&d("data-preset")!==undefined&&b.hasAttribute("data-preset")){var p=PRESETS[+d("data-preset")];sync();G.colors={};if(p[1])for(var k in p[1])G.colors[k]=p[1][k];renderDesign();return}
+ if(b.hasAttribute("data-mv")){sync();var L=full(),i=+d("data-mv"),dl=+d("data-d"),j=i+dl;if(j<0||j>=L.length)return;var x=L[i];L[i]=L[j];L[j]=x;G.layout=L;renderLayout();return}
+ if(b.hasAttribute("data-badd")){sync();var ty=v("newtype")||"text",nb={id:uid(),type:ty,title:ty==="banner"?"عنوان البانر":ty==="text"||ty==="cards"||ty==="faq"||ty==="gallery"||ty==="image"?"عنوان جديد":"",text:ty==="text"?"اكتب هنا...":"",image:"",btnText:ty==="button"?"اطلب الآن":"",btnLink:ty==="button"?"#order":"",bg:"",color:"",align:"center",html:"",width:100,round:"mid",pad:"m",cols:"2",items:ty==="cards"?[{t:"كارت 1",d:"وصف",q:"",a:"",image:""}]:ty==="faq"?[{t:"",d:"",q:"سؤال؟",a:"إجابة",image:""}]:[]};BL.push(nb);G.layout=full();renderPage();show("اتضاف البلوك في آخر الصفحة (قبل الفوتر). انقله من 'ترتيب الصفحة'.","ok");return}
+ if(b.hasAttribute("data-bdel")){if(!confirm("تحذف البلوك ده؟"))return;sync();var bb=BL.splice(+d("data-bdel"),1)[0];G.layout=full().filter(function(k){return k!=="b:"+bb.id});renderPage();return}
+ if(b.hasAttribute("data-bdup")){sync();var o=BL[+d("data-bdup")],c=JSON.parse(JSON.stringify(o));c.id=uid();BL.splice(+d("data-bdup")+1,0,c);var L2=full().filter(function(k){return k!=="b:"+c.id}),at=L2.indexOf("b:"+o.id);L2.splice(at+1,0,"b:"+c.id);G.layout=L2;renderPage();return}
+ if(b.hasAttribute("data-itadd")){sync();var bk=BL[+d("data-itadd")];bk.items=bk.items||[];bk.items.push(bk.type==="faq"?{t:"",d:"",q:"سؤال جديد؟",a:"",image:""}:{t:"كارت جديد",d:"",q:"",a:"",image:""});renderBlocks();return}
+ if(b.hasAttribute("data-itdel")){sync();BL[+d("data-itdel")].items.splice(+d("data-j"),1);renderBlocks();return}
+ if(b.hasAttribute("data-ffadd")){sync();FF.push({label:"خانة جديدة",type:"text",options:"",placeholder:"",required:false});renderFF();return}
+ if(b.hasAttribute("data-ffdel")){sync();FF.splice(+d("data-ffdel"),1);renderFF();return}
+ if(b.hasAttribute("data-hide")||t.hasAttribute&&t.hasAttribute("data-hide")){var el=t.hasAttribute("data-hide")?t:b,k2=el.getAttribute("data-hide"),H=S.extras.hidden,ix=H.indexOf(k2);if(el.checked&&ix>=0)H.splice(ix,1);if(!el.checked&&ix<0)H.push(k2);return}
+ if(d("data-act2")==="clearall"){if(!confirm("ده هيخفي كل الأجزاء الأصلية من الصفحة (تقدر ترجعها). متأكد؟"))return;sync();MOV.forEach(function(k){if(S.extras.hidden.indexOf(k)<0)S.extras.hidden.push(k)});renderLayout();return}
+ if(d("data-act2")==="restoreall"){sync();S.extras.hidden=S.extras.hidden.filter(function(k){return MOV.indexOf(k)<0});renderLayout();return}
+ if(d("data-act2")==="reloadord"){loadOrders();return}
+ if(b.hasAttribute("data-orddel")){if(!confirm("تحذف الطلب ده؟"))return;fetch("/api/orders?key="+encodeURIComponent(d("data-orddel")),{method:"DELETE",headers:{"x-admin-password":$("pw").value}}).then(function(){loadOrders()});return}
+ if(b.hasAttribute("data-up")){var tid=d("data-up"),rd=d("data-redraw");pick(false,function(u){sync();var e2=$(tid);if(e2)e2.value=u[0];if(rd!==null&&rd!==undefined){var idx=+rd;sync();renderBlocks()}else{var th=e2&&e2.previousElementSibling;}});return}
+ if(b.hasAttribute("data-upg")){var gi=+d("data-upg");sync();pick(true,function(us){sync();us.forEach(function(u){BL[gi].items.push({t:"",d:"",q:"",a:"",image:u})});renderBlocks()});return}
+ if(b.hasAttribute("data-clr-img")){var e3=$(d("data-clr-img"));e3.value="none";show("الصورة هتتخفي بعد ما تضغط حفظ.","ok");return}
+ if(b.hasAttribute("data-orig-img")){$(d("data-orig-img")).value=d("data-v");return}
+},true);
+window.__t={full:function(){return full()},BL:function(){return BL}};
+window.afterLoad=function(d){
+ G=JSON.parse(JSON.stringify(d.design||{}));G.colors=G.colors||{};G.fonts=G.fonts||{};G.sectionBg=G.sectionBg||{};G.layout=G.layout||[];
+ BL=JSON.parse(JSON.stringify(d.blocks||[]));BL.forEach(function(b){b.items=b.items||[]});FF=JSON.parse(JSON.stringify(d.formFields||[]));
+ renderPage();renderDesign();tabs("content");
+};
+})();
+</script>
+</body></html>
