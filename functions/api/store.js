@@ -166,6 +166,14 @@ export async function onRequest({ request, env }) {
     const raw = await env.BELLA_KV.get("store");
     return new Response(raw || "{}", { headers: JSON_HEADERS });
   }
+  if (request.method === "DELETE") {
+    if (!(await passwordOk(request.headers.get("x-admin-password"), env.ADMIN_PASSWORD))) {
+      await new Promise((r) => setTimeout(r, 600));
+      return reply({ error: "wrong_password" }, 401);
+    }
+    await env.BELLA_KV.delete("store");
+    return reply({ ok: true });
+  }
   if (request.method === "PUT" || request.method === "POST") {
     if (!(await passwordOk(request.headers.get("x-admin-password"), env.ADMIN_PASSWORD))) {
       await new Promise((r) => setTimeout(r, 600));
