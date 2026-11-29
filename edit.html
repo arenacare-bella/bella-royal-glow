@@ -63,6 +63,8 @@ var _mt=null;function show(t,c){var m=$("msg");m.textContent=t;m.className=c;m.s
 function ask(t,yes){$("dlgt").textContent=t;$("dlg").style.display="flex";$("dlgy").onclick=function(){$("dlg").style.display="none";yes()};$("dlgn").onclick=function(){$("dlg").style.display="none"}}
 function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function val(id){var e=$(id);return e?e.value:""}
+function hb(attr,on){return '<button type="button" class="alt'+(attr.indexOf('data-act')==0?'':' mini')+'" style="margin-top:8px" '+attr+'>'+(on?'👁 إظهار':'🙈 اخفاء')+'</button> '}
+function hd(on){return on?' style="opacity:.55"':''}
 function fld(label,id,v,type){return '<label for="'+id+'">'+label+'</label>'+(type==="area"?'<textarea id="'+id+'">'+esc(v)+'</textarea>':'<input id="'+id+'" '+(type==="num"?'type="number" inputmode="decimal" min="0"':'type="text"')+' value="'+esc(v)+'">')}
 function sync(){
  if(!S)return;
@@ -77,7 +79,7 @@ function renderProducts(){
 }
 function renderOffers(){
  var h='<div class="card"><h2>العروض</h2><div class="note">كل عرض بيظهر كارت وفي قائمة الطلب. تقدر تضيف عروض جديدة (مثلا منتج تاني كعرض).</div>';
- S.offers.forEach(function(o,i){h+='<div class="item"><b>'+esc(o.title||'عرض')+'</b>'+fld('العنوان','o'+i+'t',o.title||'')+fld('الوصف الصغير','o'+i+'s',o.subtitle||'')+'<div class="row"><div>'+fld('السعر','o'+i+'p',o.price,'num')+'</div><div>'+fld('قبل الخصم','o'+i+'o',o.oldPrice||'','num')+'</div></div>'+fld('الشارة','o'+i+'b',o.badge||'')+'<button class="del" data-act="deloffer" data-i="'+i+'">🗑 حذف العرض</button></div>'});
+ S.offers.forEach(function(o,i){h+='<div class="item"'+hd(o.h)+'><b>'+esc(o.title||'عرض')+(o.h?' (مخفي)':'')+'</b>'+fld('العنوان','o'+i+'t',o.title||'')+fld('الوصف الصغير','o'+i+'s',o.subtitle||'')+'<div class="row"><div>'+fld('السعر','o'+i+'p',o.price,'num')+'</div><div>'+fld('قبل الخصم','o'+i+'o',o.oldPrice||'','num')+'</div></div>'+fld('الشارة','o'+i+'b',o.badge||'')+''+hb('data-act="hideoffer" data-i="'+i+'"',o.h)+'<button class="del" data-act="deloffer" data-i="'+i+'">🗑 حذف العرض</button></div>'});
 
  if(!S.offers.length)h+='<div class="item" style="text-align:center;color:#888">مفيش عروض. قسم العروض مخفي من الموقع ونموذج الطلب شغال من غير عروض. اضغط إضافة عرض ويرجع مكانه.</div>';
  h+='<button class="add" data-act="addoffer">➕ إضافة عرض</button></div>';
@@ -86,7 +88,7 @@ function renderOffers(){
 function renderLists(){
  var h='';LISTS.forEach(function(L){
   h+='<div class="card"><h2>'+L.title+'</h2>';
-  S.extras[L.k].forEach(function(it,i){h+='<div class="item">';L.fields.forEach(function(f){h+=fld(f[1],L.k+"_"+i+"_"+f[0],it[f[0]]||"",(f[0]==="c"||f[0]==="a"||f[0]==="d")?"area":"")});h+='<button class="del" data-act="dellist" data-k="'+L.k+'" data-i="'+i+'">🗑 حذف</button></div>'});
+  S.extras[L.k].forEach(function(it,i){h+='<div class="item"'+hd(it.h)+'>'+(it.h?'<b>(مخفي)</b>':'');L.fields.forEach(function(f){h+=fld(f[1],L.k+"_"+i+"_"+f[0],it[f[0]]||"",(f[0]==="c"||f[0]==="a"||f[0]==="d")?"area":"")});h+=hb('data-act="hidelist" data-k="'+L.k+'" data-i="'+i+'"',it.h);h+='<button class="del" data-act="dellist" data-k="'+L.k+'" data-i="'+i+'">🗑 حذف</button></div>'});
   h+='<button class="add" data-act="addlist" data-k="'+L.k+'">➕ إضافة '+L.name+'</button></div>'});
  $("lists").innerHTML=h;
 }
@@ -95,6 +97,8 @@ document.addEventListener("click",function(ev){
  var b=ev.target.closest&&ev.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act"),i=+b.getAttribute("data-i"),k=b.getAttribute("data-k");
  sync();
  if(a==="addoffer"){S.offers.push({id:"o"+Date.now().toString(36),title:"عرض جديد",subtitle:"",price:0,oldPrice:"",badge:""});renderOffers()}
+ if(a==="hideoffer"){S.offers[i].h=!S.offers[i].h;renderOffers();show(S.offers[i].h?"اتخفى من الموقع (الداتا فاضلة). اضغط حفظ.":"هيظهر تاني. اضغط حفظ.","ok")}
+ if(a==="hidelist"){var it0=S.extras[k][i];it0.h=it0.h?"":"1";renderLists();show(it0.h?"اتخفى من الموقع (الداتا فاضلة). اضغط حفظ.":"هيظهر تاني. اضغط حفظ.","ok")}
  if(a==="deloffer"){ask("تحذف العرض ده؟",function(){S.offers.splice(i,1);renderOffers();show("اتحذف. اضغط حفظ عشان يتطبق على الموقع.","ok")})}
  if(a==="addlist"){var L=LISTS.filter(function(x){return x.k===k})[0],o={};L.fields.forEach(function(f){o[f[0]]=""});S.extras[k].push(o);renderLists()}
  if(a==="dellist"){ask("تحذف العنصر ده؟",function(){S.extras[k].splice(i,1);renderLists();show("اتحذف. اضغط حفظ عشان يتطبق على الموقع.","ok")})}
@@ -132,9 +136,9 @@ function buildExtra(sc){
 function collect(){
  sync();
  var out={products:S.products.map(function(p){return {id:p.id,name:p.name,weight:p.weight,price:p.price,oldPrice:p.oldPrice,image:p.image,description:p.description}}),
- offers:S.offers.map(function(o){return {id:o.id,title:o.title,subtitle:o.subtitle,price:o.price,oldPrice:o.oldPrice,badge:o.badge}}),
+ offers:S.offers.map(function(o){return {h:!!o.h,id:o.id,title:o.title,subtitle:o.subtitle,price:o.price,oldPrice:o.oldPrice,badge:o.badge}}),
  extras:{hidden:S.extras.hidden},texts:{},images:{},links:{},meta:{title:val("m_t"),description:val("m_d")}};
- LISTS.forEach(function(L){out.extras[L.k]=S.extras[L.k].map(function(it){var o={};L.fields.forEach(function(f){o[f[0]]=it[f[0]]||""});if(L.k==="reviews"){var n=(o.n||"").trim().split(/\s+/);o.i=((n[0]||"").charAt(0)+(n[1]||"").charAt(0)).toUpperCase()||"★"}return o})});
+ LISTS.forEach(function(L){out.extras[L.k]=S.extras[L.k].map(function(it){var o={};L.fields.forEach(function(f){o[f[0]]=it[f[0]]||""});if(it.h)o.h="1";if(L.k==="reviews"){var n=(o.n||"").trim().split(/\s+/);o.i=((n[0]||"").charAt(0)+(n[1]||"").charAt(0)).toUpperCase()||"★"}return o})});
  scan.texts.forEach(function(t,i){var v=val("t"+i).trim();if(v&&v!==t)out.texts[t]=v});
  scan.images.forEach(function(t,i){var v=val("i"+i).trim();if(v&&v!==t)out.images[t]=v});
  scan.links.forEach(function(t,i){var v=val("l"+i).trim();if(v&&v!==t)out.links[t]=v});
@@ -227,20 +231,20 @@ function renderLayout(){
  $("layout").setAttribute("data-r","1");
 }
 function blockCard(b,i){
- var p="bk"+i+"_",t=b.type,h='<div class="item" id="bkc'+i+'"><b>'+esc(bname(b))+'</b><input type="hidden" id="'+p+'ty" value="'+t+'">';
+ var p="bk"+i+"_",t=b.type,h='<div class="item" id="bkc'+i+'"'+hd(b.h)+'><b>'+esc(bname(b))+(b.h?' (مخفي)':'')+'</b><input type="hidden" id="'+p+'ty" value="'+t+'">';
  if(t!=="spacer"&&t!=="html"&&t!=="button")h+='<label>العنوان</label><input type="text" id="'+p+'title" value="'+esc(b.title)+'">';
  if(["text","image","banner","gallery","cards"].indexOf(t)>=0)h+='<label>النص</label><textarea id="'+p+'text">'+esc(b.text)+'</textarea>';
  if(t==="image")h+='<label>لينك الصورة</label><input type="text" dir="ltr" id="'+p+'image" value="'+esc(b.image)+'">'+(b.image?'<img class="thumb" src="'+esc(b.image)+'" alt="">':"")+'<button type="button" class="add mini" data-up="'+p+'image" data-redraw="'+i+'">📷 رفع صورة من التليفون</button><label>حجم الصورة ('+(b.width||100)+'%)</label><input type="range" min="20" max="100" step="5" id="'+p+'width" value="'+(b.width||100)+'">';
  if(["image","gallery","cards"].indexOf(t)>=0)h+='<label>شكل حواف الصور</label>'+sel(p+"round",[["square","حاد"],["mid","مستدير"],["round","مستدير جدا"],["circle","دائري"]],b.round);
  if(t==="gallery"||t==="cards")h+='<label>عدد الأعمدة</label>'+sel(p+"cols",[["1","1"],["2","2"],["3","3"]],b.cols);
- if(t==="gallery"){h+='<div class="note">الصور:</div>';(b.items||[]).forEach(function(it,j){h+='<div class="item" style="padding:6px"><img class="thumb" src="'+esc(it.image)+'" alt=""><input type="hidden" id="'+p+'i'+j+'image" value="'+esc(it.image)+'"><button type="button" class="del mini" data-itdel="'+i+'" data-j="'+j+'">🗑 شيل الصورة</button></div>'});h+='<button type="button" class="add" data-upg="'+i+'">📷 إضافة صور من التليفون (تقدر تختار كذا صورة)</button>'}
- if(t==="cards"){(b.items||[]).forEach(function(it,j){h+='<div class="item"><label>عنوان الكارت</label><input type="text" id="'+p+'i'+j+'t" value="'+esc(it.t)+'"><label>الوصف</label><textarea id="'+p+'i'+j+'d">'+esc(it.d)+'</textarea><label>صورة (اختياري)</label><input type="text" dir="ltr" id="'+p+'i'+j+'image" value="'+esc(it.image)+'"><button type="button" class="add mini" data-up="'+p+'i'+j+'image" data-redraw="'+i+'">📷 رفع صورة</button> <button type="button" class="del mini" data-itdel="'+i+'" data-j="'+j+'">🗑 حذف الكارت</button></div>'});h+='<button type="button" class="add" data-itadd="'+i+'">➕ إضافة كارت</button>'}
- if(t==="faq"){(b.items||[]).forEach(function(it,j){h+='<div class="item"><label>السؤال</label><input type="text" id="'+p+'i'+j+'q" value="'+esc(it.q)+'"><label>الإجابة</label><textarea id="'+p+'i'+j+'a">'+esc(it.a)+'</textarea><button type="button" class="del mini" data-itdel="'+i+'" data-j="'+j+'">🗑 حذف</button></div>'});h+='<button type="button" class="add" data-itadd="'+i+'">➕ إضافة سؤال</button>'}
+ if(t==="gallery"){h+='<div class="note">الصور:</div>';(b.items||[]).forEach(function(it,j){h+='<div class="item" style="padding:6px'+(it.h?';opacity:.55':'')+'"><img class="thumb" src="'+esc(it.image)+'" alt=""><input type="hidden" id="'+p+'i'+j+'image" value="'+esc(it.image)+'"><button type="button" class="alt mini" data-ithide="'+i+'" data-j="'+j+'">'+(it.h?'👁 إظهار':'🙈 اخفاء')+'</button> <button type="button" class="del mini" data-itdel="'+i+'" data-j="'+j+'">🗑 شيل الصورة</button></div>'});h+='<button type="button" class="add" data-upg="'+i+'">📷 إضافة صور من التليفون (تقدر تختار كذا صورة)</button>'}
+ if(t==="cards"){(b.items||[]).forEach(function(it,j){h+='<div class="item"'+hd(it.h)+'><label>عنوان الكارت</label><input type="text" id="'+p+'i'+j+'t" value="'+esc(it.t)+'"><label>الوصف</label><textarea id="'+p+'i'+j+'d">'+esc(it.d)+'</textarea><label>صورة (اختياري)</label><input type="text" dir="ltr" id="'+p+'i'+j+'image" value="'+esc(it.image)+'"><button type="button" class="add mini" data-up="'+p+'i'+j+'image" data-redraw="'+i+'">📷 رفع صورة</button> <button type="button" class="alt mini" data-ithide="'+i+'" data-j="'+j+'">'+(it.h?'👁 إظهار':'🙈 اخفاء')+'</button> <button type="button" class="del mini" data-itdel="'+i+'" data-j="'+j+'">🗑 حذف الكارت</button></div>'});h+='<button type="button" class="add" data-itadd="'+i+'">➕ إضافة كارت</button>'}
+ if(t==="faq"){(b.items||[]).forEach(function(it,j){h+='<div class="item"'+hd(it.h)+'><label>السؤال</label><input type="text" id="'+p+'i'+j+'q" value="'+esc(it.q)+'"><label>الإجابة</label><textarea id="'+p+'i'+j+'a">'+esc(it.a)+'</textarea><button type="button" class="alt mini" data-ithide="'+i+'" data-j="'+j+'">'+(it.h?'👁 إظهار':'🙈 اخفاء')+'</button> <button type="button" class="del mini" data-itdel="'+i+'" data-j="'+j+'">🗑 حذف</button></div>'});h+='<button type="button" class="add" data-itadd="'+i+'">➕ إضافة سؤال</button>'}
  if(["text","image","banner","cards","button"].indexOf(t)>=0)h+='<label>نص الزر (سيبه فاضي لو مش عايز زر)</label><input type="text" id="'+p+'btnText" value="'+esc(b.btnText)+'"><label>لينك الزر (https://... أو tel:+20... أو #order)</label><input type="text" dir="ltr" id="'+p+'btnLink" value="'+esc(b.btnLink)+'">';
  if(t==="html")h+='<label>كود HTML (الأكواد الخطرة بتتشال تلقائي. مسموح فيديو يوتيوب وخريطة جوجل)</label><textarea dir="ltr" id="'+p+'html" style="min-height:140px">'+esc(b.html)+'</textarea>';
  if(t!=="html"){h+='<label>محاذاة</label>'+sel(p+"align",[["center","وسط"],["right","يمين"],["left","شمال"]],b.align)+'<label>المسافات حوالين البلوك</label>'+sel(p+"pad",[["s","صغيرة"],["m","متوسطة"],["l","كبيرة"]],b.pad);
   h+=colorF(p+"bg","لون خلفية البلوك",b.bg,"#fdecef")+colorF(p+"col","لون الكلام",b.color,"#3a1f2b")}
- h+='<div class="row" style="margin-top:8px"><div><button type="button" class="alt mini" style="width:100%!important" data-bdup="'+i+'">⧉ نسخ</button></div><div><button type="button" class="del" style="margin-top:0" data-bdel="'+i+'">🗑 حذف البلوك</button></div></div></div>';
+ h+='<div class="row" style="margin-top:8px"><div><button type="button" class="alt mini" style="width:100%!important" data-bdup="'+i+'">⧉ نسخ</button></div><div><button type="button" class="alt mini" style="width:100%!important" data-bhide="'+i+'">'+(b.h?'👁 إظهار':'🙈 اخفاء')+'</button></div><div><button type="button" class="del" style="margin-top:0" data-bdel="'+i+'">🗑 حذف البلوك</button></div></div></div>';
  return h;
 }
 function renderBlocks(){
@@ -251,7 +255,7 @@ function renderBlocks(){
 }
 function renderFF(){
  var h='<div class="card"><h2>خانات إضافية في نموذج الطلب</h2><div class="note">أي خانة هنا بتظهر في نموذج الطلب وبتوصلك مع الطلب في تبويب "الطلبات".</div>';
- FF.forEach(function(f,i){var p="ff"+i+"_";h+='<div class="item"><label>اسم الخانة</label><input type="text" id="'+p+'l" value="'+esc(f.label)+'"><label>النوع</label>'+sel(p+"t",[["text","نص"],["tel","رقم تليفون"],["email","إيميل"],["number","رقم"],["textarea","نص طويل"],["select","قائمة اختيارات"]],f.type)+'<label>الاختيارات (للقائمة بس، افصل بينهم بفاصلة)</label><input type="text" id="'+p+'o" value="'+esc(f.options)+'"><label>نص إرشادي</label><input type="text" id="'+p+'p" value="'+esc(f.placeholder)+'"><label class="chk"><input type="checkbox" id="'+p+'r"'+(f.required?" checked":"")+'> إجبارية</label><button type="button" class="del" data-ffdel="'+i+'">🗑 حذف الخانة</button></div>'});
+ FF.forEach(function(f,i){var p="ff"+i+"_";h+='<div class="item"'+hd(f.h)+'>'+(f.h?'<b>(مخفي)</b>':'')+'<label>اسم الخانة</label><input type="text" id="'+p+'l" value="'+esc(f.label)+'"><label>النوع</label>'+sel(p+"t",[["text","نص"],["tel","رقم تليفون"],["email","إيميل"],["number","رقم"],["textarea","نص طويل"],["select","قائمة اختيارات"]],f.type)+'<label>الاختيارات (للقائمة بس، افصل بينهم بفاصلة)</label><input type="text" id="'+p+'o" value="'+esc(f.options)+'"><label>نص إرشادي</label><input type="text" id="'+p+'p" value="'+esc(f.placeholder)+'"><label class="chk"><input type="checkbox" id="'+p+'r"'+(f.required?" checked":"")+'> إجبارية</label><button type="button" class="alt" style="margin-top:8px" data-ffhide="'+i+'">'+(f.h?'👁 إظهار':'🙈 اخفاء')+'</button> <button type="button" class="del" data-ffdel="'+i+'">🗑 حذف الخانة</button></div>'});
  h+='<button type="button" class="add" data-ffadd="1">➕ إضافة خانة</button></div>';
  $("fform").innerHTML=h;$("fform").setAttribute("data-r","1");
 }
@@ -289,6 +293,9 @@ document.addEventListener("click",function(ev){
  if(d("data-preset")!==null&&d("data-preset")!==undefined&&b.hasAttribute("data-preset")){var p=PRESETS[+d("data-preset")];sync();G.colors={};if(p[1])for(var k in p[1])G.colors[k]=p[1][k];renderDesign();return}
  if(b.hasAttribute("data-mv")){sync();var L=full(),i=+d("data-mv"),dl=+d("data-d"),j=i+dl;if(j<0||j>=L.length)return;var x=L[i];L[i]=L[j];L[j]=x;G.layout=L;renderLayout();return}
  if(b.hasAttribute("data-badd")){sync();var ty=v("newtype")||"text",nb={id:uid(),type:ty,title:ty==="banner"?"عنوان البانر":ty==="text"||ty==="cards"||ty==="faq"||ty==="gallery"||ty==="image"?"عنوان جديد":"",text:ty==="text"?"اكتب هنا...":"",image:"",btnText:ty==="button"?"اطلب الآن":"",btnLink:ty==="button"?"#order":"",bg:"",color:"",align:"center",html:"",width:100,round:"mid",pad:"m",cols:"2",items:ty==="cards"?[{t:"كارت 1",d:"وصف",q:"",a:"",image:""}]:ty==="faq"?[{t:"",d:"",q:"سؤال؟",a:"إجابة",image:""}]:[]};BL.push(nb);G.layout=full();renderPage();show("اتضاف البلوك في آخر الصفحة (قبل الفوتر). انقله من 'ترتيب الصفحة'.","ok");return}
+ if(b.hasAttribute("data-bhide")){sync();var bh=BL[+d("data-bhide")];bh.h=!bh.h;renderBlocks();show(bh.h?"البلوك اتخفى من الموقع (الداتا فاضلة). اضغط حفظ.":"البلوك هيظهر تاني. اضغط حفظ.","ok");return}
+ if(b.hasAttribute("data-ithide")){sync();var ih=BL[+d("data-ithide")].items[+d("data-j")];ih.h=!ih.h;renderBlocks();show(ih.h?"اتخفى من الموقع. اضغط حفظ.":"هيظهر تاني. اضغط حفظ.","ok");return}
+ if(b.hasAttribute("data-ffhide")){sync();var fh=FF[+d("data-ffhide")];fh.h=!fh.h;renderFF();show(fh.h?"الخانة اتخفت من النموذج. اضغط حفظ.":"الخانة هترجع. اضغط حفظ.","ok");return}
  if(b.hasAttribute("data-bdel")){var bi=+d("data-bdel");ask("تحذف البلوك ده؟",function(){sync();var bb=BL.splice(bi,1)[0];G.layout=full().filter(function(k){return k!=="b:"+bb.id});renderPage()});return}
  if(b.hasAttribute("data-bdup")){sync();var o=BL[+d("data-bdup")],c=JSON.parse(JSON.stringify(o));c.id=uid();BL.splice(+d("data-bdup")+1,0,c);var L2=full().filter(function(k){return k!=="b:"+c.id}),at=L2.indexOf("b:"+o.id);L2.splice(at+1,0,"b:"+c.id);G.layout=L2;renderPage();return}
  if(b.hasAttribute("data-itadd")){sync();var bk=BL[+d("data-itadd")];bk.items=bk.items||[];bk.items.push(bk.type==="faq"?{t:"",d:"",q:"سؤال جديد؟",a:"",image:""}:{t:"كارت جديد",d:"",q:"",a:"",image:""});renderBlocks();return}
