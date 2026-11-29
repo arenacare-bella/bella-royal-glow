@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>تعديل الموقع</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#faf5f6;color:#2b2b2b;padding:16px 16px 90px;max-width:560px;margin-inline:auto}
+h1{font-size:20px;margin:8px 0 14px}h2{font-size:16px;margin:0 0 10px;color:#b03060}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 6px rgba(0,0,0,.07)}
+.item{border:1px dashed #e3c9d2;border-radius:10px;padding:10px;margin:10px 0}
+label{display:block;font-size:13px;margin:10px 0 4px;color:#555}
+input[type=text],input[type=number],input[type=password],textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #d8c9ce;border-radius:10px;background:#fff}
+textarea{min-height:80px}
+button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:12px;padding:12px;width:100%;cursor:pointer}
+.go{background:#b03060;color:#fff}.alt{background:#eee;color:#333}.del{background:#fde4e4;color:#a11;font-size:14px;padding:8px;margin-top:8px}.add{background:#e9f4ff;color:#135;margin-top:6px}
+#msg{margin:10px 0;padding:10px;border-radius:10px;display:none;font-size:15px}
+.ok{background:#e2f6e6;color:#17612a}.err{background:#fde4e4;color:#a11}
+.row{display:flex;gap:10px}.row>div{flex:1}.thumb{max-width:90px;max-height:90px;border-radius:8px;display:block;margin:6px 0}
+.chk{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:16px}.chk input{width:22px;height:22px}
+.note{font-size:13px;color:#777;margin:4px 0}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 16px;box-shadow:0 -2px 10px rgba(0,0,0,.1);display:none}
+#bar button{max-width:528px;display:block;margin:auto}
+</style></head><body>
+<h1>تعديل الموقع</h1>
+<div class="card" id="login">
+<label for="pw">الرقم السري</label>
+<input id="pw" type="password" autocomplete="current-password">
+<div style="height:10px"></div>
+<button class="go" id="open">دخول</button>
+</div>
+<div id="msg"></div>
+<div id="form" style="display:none">
+<div id="products"></div><div id="offers"></div><div id="lists"></div><div id="sections"></div>
+<div id="meta"></div><div id="texts"></div><div id="images"></div><div id="links"></div>
+<a href="/" target="_blank"><button class="alt" type="button">فتح الموقع</button></a>
+</div>
+<div id="bar"><button class="go" id="save">💾 حفظ</button></div>
+<script>
+var LISTDEF={"benefits": [{"t": "SPF 50+", "d": "حماية عالية من الشمس طول اليوم"}, {"t": "UVA + UVB Protection", "d": "حماية مزدوجة من الأشعة الضارة"}, {"t": "Water Resistant", "d": "مقاوم للماء والعرق"}, {"t": "No White Cast", "d": "لا يترك أي طبقة بيضاء"}, {"t": "Makeup Friendly", "d": "يُستخدم تحت وفوق المكياج"}, {"t": "Lightweight Formula", "d": "تركيبة خفيفة غير دهنية"}, {"t": "Suitable for Daily Use", "d": "مناسب للاستخدام اليومي"}, {"t": "Elegant Finish", "d": "لمسة نهائية ناعمة وراقية"}], "why": [{"t": "Luxury Packaging", "d": "تغليف فاخر يناسب هدية أنيقة"}, {"t": "Trusted Formula", "d": "تركيبة موثوقة وآمنة على البشرة"}, {"t": "Easy Application", "d": "ستيك سهل ونظيف بدون لزوجة"}, {"t": "Comfortable Texture", "d": "ملمس مريح وخفيف جداً"}, {"t": "Daily Protection", "d": "حماية يومية تحتاجها بشرتك"}, {"t": "High Quality Ingredients", "d": "مكونات عالية الجودة"}], "reviews": [{"n": "Nour A.", "c": "أحسن صن بلوك جربته، مش بيسيب أي أثر أبيض ومناسب تحت المكياج.", "i": "NA"}, {"n": "Salma H.", "c": "خفيف جداً على البشرة وريحته هادية، بستخدمه كل يوم قبل الشغل.", "i": "SH"}, {"n": "Mariam K.", "c": "التغليف فخم والمنتج فعال، حسّيت بفرق في بشرتي بعد أسبوع.", "i": "MK"}, {"n": "Habiba S.", "c": "مقاوم للماء فعلاً، أخدته البحر وفضل شغال طول اليوم.", "i": "HS"}, {"n": "Dina M.", "c": "الستيك عملي جداً في الشنطة والتجديد سهل بره البيت.", "i": "DM"}, {"n": "Yara T.", "c": "الطلب وصل بسرعة والدفع عند الاستلام، تجربة ممتازة.", "i": "YT"}], "faq": [{"q": "How to use? — طريقة الاستخدام؟", "a": "مرري الستيك مباشرة على البشرة النظيفة 2–3 مرات في كل منطقة قبل التعرض للشمس بـ 15 دقيقة، ثم وزعيه بلطف."}, {"q": "Can I use it under makeup? — أستخدمه تحت المكياج؟", "a": "نعم، التركيبة Makeup Friendly ويمكن استخدامها قبل المكياج أو للتجديد فوقه بدون إفساد اللوك."}, {"q": "Is it suitable for all skin types? — مناسب لكل أنواع البشرة؟", "a": "مناسب لجميع أنواع البشرة بما فيها الدهنية والحساسة، وخفيف وغير مسبب للانسداد."}, {"q": "How often should I apply it? — كل قد إيه أعيد استخدامه؟", "a": "يُنصح بإعادة التطبيق كل ساعتين عند التعرض المستمر للشمس أو بعد السباحة والتعرق."}, {"q": "Is it water resistant? — مقاوم للماء؟", "a": "نعم، مقاوم للماء والعرق مع الحفاظ على الحماية."}], "trust": [{"t": "Premium Quality"}, {"t": "Secure Ordering"}, {"t": "Fast Delivery"}, {"t": "Customer Satisfaction"}]};
+var DEFAULTS={products:[{id:"p1",name:"Bella Royal Beauty Sunscreen Stick SPF 50+",price:600,oldPrice:800,weight:"20g",image:"/bella-model.jpg",description:"Powerful SPF 50+ protection against harmful UVA & UVB rays. Water Resistant. No White Cast. Makeup Friendly."}],
+offers:[{id:"o1",title:"علبة واحدة",subtitle:"خصم 25% — Single Stick",price:600,oldPrice:800,badge:"الأكثر مبيعاً"},{id:"o2",title:"1 + 1",subtitle:"علبتين — Best Value",price:800,oldPrice:1600,badge:"وفّر 800 جنيه"}]};
+var LISTS=[
+ {k:"benefits",title:"فوائد المنتج",fields:[["t","العنوان"],["d","الوصف"]],name:"فائدة"},
+ {k:"why",title:"ليه تختاري بيلا؟",fields:[["t","العنوان"],["d","الوصف"]],name:"سبب"},
+ {k:"trust",title:"الشريط الصغير تحت الصورة (جودة، توصيل...)",fields:[["t","النص"]],name:"عنصر"},
+ {k:"reviews",title:"آراء العملاء",fields:[["n","اسم العميلة"],["c","الرأي"]],name:"رأي"},
+ {k:"faq",title:"الأسئلة الشائعة",fields:[["q","السؤال"],["a","الإجابة"]],name:"سؤال"}];
+var SECS=[["offers","العروض"],["benefits","فوائد المنتج"],["why","ليه تختاري بيلا"],["details","تفاصيل المنتج"],["reviews","آراء العملاء"],["faq","الأسئلة الشائعة"],["order","نموذج الطلب"],["contact","التواصل"]];
+var S=null,scan={texts:[],images:[],links:[],title:"",desc:""},cur={texts:{},images:{},links:{},meta:{}},$=function(i){return document.getElementById(i)};
+function show(t,c){var m=$("msg");m.textContent=t;m.className=c;m.style.display="block"}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function val(id){var e=$(id);return e?e.value:""}
+function fld(label,id,v,type){return '<label for="'+id+'">'+label+'</label>'+(type==="area"?'<textarea id="'+id+'">'+esc(v)+'</textarea>':'<input id="'+id+'" '+(type==="num"?'type="number" inputmode="decimal" min="0"':'type="text"')+' value="'+esc(v)+'">')}
+function sync(){
+ if(!S)return;
+ S.products.forEach(function(p,i){if(!$("p"+i+"n"))return;p.name=val("p"+i+"n");p.weight=val("p"+i+"w");p.price=val("p"+i+"p");p.oldPrice=val("p"+i+"o");p.description=val("p"+i+"d")});
+ S.offers.forEach(function(o,i){if(!$("o"+i+"t"))return;o.title=val("o"+i+"t");o.subtitle=val("o"+i+"s");o.price=val("o"+i+"p");o.oldPrice=val("o"+i+"o");o.badge=val("o"+i+"b")});
+ LISTS.forEach(function(L){S.extras[L.k].forEach(function(it,i){L.fields.forEach(function(f){var e=$(L.k+"_"+i+"_"+f[0]);if(e)it[f[0]]=e.value})})});
+ var h=[];SECS.forEach(function(s){var e=$("sec_"+s[0]);if(e&&!e.checked)h.push(s[0])});if($("sec_offers"))S.extras.hidden=h;
+}
+function renderProducts(){
+ var h='';S.products.forEach(function(p,i){h+='<div class="card"><h2>المنتج</h2>'+fld('الاسم','p'+i+'n',p.name||'')+fld('الوزن','p'+i+'w',p.weight||'')+'<div class="row"><div>'+fld('السعر الحالي (جنيه)','p'+i+'p',p.price,'num')+'</div><div>'+fld('السعر قبل الخصم','p'+i+'o',p.oldPrice||'','num')+'</div></div>'+fld('الوصف','p'+i+'d',p.description||'','area')+'</div>'});
+ $("products").innerHTML=h;
+}
+function renderOffers(){
+ var h='<div class="card"><h2>العروض</h2><div class="note">كل عرض بيظهر كارت وفي قائمة الطلب. تقدر تضيف عروض جديدة (مثلا منتج تاني كعرض).</div>';
+ S.offers.forEach(function(o,i){h+='<div class="item"><b>'+esc(o.title||'عرض')+'</b>'+fld('العنوان','o'+i+'t',o.title||'')+fld('الوصف الصغير','o'+i+'s',o.subtitle||'')+'<div class="row"><div>'+fld('السعر','o'+i+'p',o.price,'num')+'</div><div>'+fld('قبل الخصم','o'+i+'o',o.oldPrice||'','num')+'</div></div>'+fld('الشارة','o'+i+'b',o.badge||'')+'<button class="del" data-act="deloffer" data-i="'+i+'">🗑 حذف العرض</button></div>'});
+ h+='<button class="add" data-act="addoffer">➕ إضافة عرض</button></div>';
+ $("offers").innerHTML=h;
+}
+function renderLists(){
+ var h='';LISTS.forEach(function(L){
+  h+='<div class="card"><h2>'+L.title+'</h2>';
+  S.extras[L.k].forEach(function(it,i){h+='<div class="item">';L.fields.forEach(function(f){h+=fld(f[1],L.k+"_"+i+"_"+f[0],it[f[0]]||"",(f[0]==="c"||f[0]==="a"||f[0]==="d")?"area":"")});h+='<button class="del" data-act="dellist" data-k="'+L.k+'" data-i="'+i+'">🗑 حذف</button></div>'});
+  h+='<button class="add" data-act="addlist" data-k="'+L.k+'">➕ إضافة '+L.name+'</button></div>'});
+ $("lists").innerHTML=h;
+ h='<div class="card"><h2>إظهار وإخفاء أقسام الموقع</h2><div class="note">شيل العلامة عشان تخفي القسم كله. (لو خبيت "نموذج الطلب" العملاء مش هيقدروا يطلبوا من الصفحة)</div>';
+ SECS.forEach(function(s){h+='<label class="chk"><input type="checkbox" id="sec_'+s[0]+'"'+(S.extras.hidden.indexOf(s[0])<0?' checked':'')+'> '+s[1]+'</label>'});
+ $("sections").innerHTML=h+'</div>';
+}
+function renderAll(){renderProducts();renderOffers();renderLists()}
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest&&ev.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act"),i=+b.getAttribute("data-i"),k=b.getAttribute("data-k");
+ sync();
+ if(a==="addoffer"){S.offers.push({id:"o"+Date.now().toString(36),title:"عرض جديد",subtitle:"",price:0,oldPrice:"",badge:""});renderOffers()}
+ if(a==="deloffer"){if(S.offers.length<=1){show("لازم يفضل عرض واحد على الأقل","err");return}if(confirm("تحذف العرض ده؟")){S.offers.splice(i,1);renderOffers()}}
+ if(a==="addlist"){var L=LISTS.filter(function(x){return x.k===k})[0],o={};L.fields.forEach(function(f){o[f[0]]=""});S.extras[k].push(o);renderLists()}
+ if(a==="dellist"){if(confirm("تحذف العنصر ده؟")){S.extras[k].splice(i,1);renderLists()}}
+});
+function skipText(t){
+ if(!t||t.length>600||/^[\d.,\s]+(EGP|جنيه)?$/i.test(t)||/^خصم\s*\d+\s*%/.test(t)||(/EGP/.test(t)&&/\d/.test(t)&&t.length<30))return true;
+ var all=[];DEFAULTS.products.concat(S.products).forEach(function(p){all.push(p.name,p.weight,p.description)});
+ DEFAULTS.offers.concat(S.offers).forEach(function(o){all.push(o.title,o.subtitle,o.badge)});
+ LISTS.forEach(function(L){LISTDEF[L.k].concat(S.extras[L.k]).forEach(function(it){for(var f in it)all.push(it[f])})});
+ return all.indexOf(t)>=0;
+}
+function scanSite(doc){
+ var seen={},texts=[],w=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT,null),n;
+ while(n=w.nextNode()){var p=n.parentNode.nodeName;if(p==="SCRIPT"||p==="STYLE"||p==="TEXTAREA"||p==="NOSCRIPT")continue;var t=n.nodeValue.trim();if(skipText(t)||seen[t])continue;seen[t]=1;texts.push(t)}
+ [].forEach.call(doc.querySelectorAll("[placeholder],[alt]"),function(e){["placeholder","alt"].forEach(function(a){var t=(e.getAttribute(a)||"").trim();if(t&&!seen[t]&&!skipText(t)){seen[t]=1;texts.push(t)}})});
+ var im={},images=[];[].forEach.call(doc.querySelectorAll("img"),function(e){var s=e.getAttribute("src");if(s&&!im[s]){im[s]=1;images.push(s)}});
+ var lk={},links=[];[].forEach.call(doc.querySelectorAll("a[href]"),function(e){var h=e.getAttribute("href");if(h&&h.charAt(0)!=="#"&&h!=="/"&&!lk[h]){lk[h]=1;links.push(h)}});
+ var md=doc.querySelector('meta[name="description"]');
+ return {texts:texts,images:images,links:links,title:doc.title,desc:md?md.content:""};
+}
+function buildExtra(sc){
+ scan=sc;
+ $("meta").innerHTML='<div class="card"><h2>عنوان الصفحة ووصفها (التبويب وجوجل)</h2>'+fld('العنوان','m_t',(cur.meta&&cur.meta.title)||sc.title||'')+fld('الوصف','m_d',(cur.meta&&cur.meta.description)||sc.desc||'','area')+'</div>';
+ var h='<div class="card"><h2>باقي نصوص الموقع (عناوين الأقسام، أزرار، ...)</h2><div class="note">غيّر أي نص. لو مسحته هيرجع الأصلي.</div>';
+ sc.texts.forEach(function(t,i){h+=fld(esc(t.length>60?t.slice(0,60)+"…":t),'t'+i,cur.texts[t]||t,t.length>70?"area":"")});
+ $("texts").innerHTML=h+'</div>';
+ h='<div class="card"><h2>الصور</h2><div class="note">حط لينك مباشر للصورة الجديدة يبدأ بـ https://</div>';
+ sc.images.forEach(function(t,i){h+='<img class="thumb" src="'+esc(t)+'" alt="">'+fld('لينك الصورة','i'+i,cur.images[t]||t)});
+ $("images").innerHTML=h+'</div>';
+ h='<div class="card"><h2>الأرقام واللينكات (واتساب، تليفون، سوشيال)</h2><div class="note">مثال: tel:+2010... أو https://wa.me/2010...</div>';
+ sc.links.forEach(function(t,i){h+=fld(esc(t.length>50?t.slice(0,50)+"…":t),'l'+i,cur.links[t]||t)});
+ $("links").innerHTML=h+'</div>';
+ [].forEach.call(document.querySelectorAll("#images input,#links input"),function(e){e.setAttribute("dir","ltr")});
+}
+function collect(){
+ sync();
+ var out={products:S.products.map(function(p){return {id:p.id,name:p.name,weight:p.weight,price:p.price,oldPrice:p.oldPrice,image:p.image,description:p.description}}),
+ offers:S.offers.map(function(o){return {id:o.id,title:o.title,subtitle:o.subtitle,price:o.price,oldPrice:o.oldPrice,badge:o.badge}}),
+ extras:{hidden:S.extras.hidden},texts:{},images:{},links:{},meta:{title:val("m_t"),description:val("m_d")}};
+ LISTS.forEach(function(L){out.extras[L.k]=S.extras[L.k].map(function(it){var o={};L.fields.forEach(function(f){o[f[0]]=it[f[0]]||""});if(L.k==="reviews"){var n=(o.n||"").trim().split(/\s+/);o.i=((n[0]||"").charAt(0)+(n[1]||"").charAt(0)).toUpperCase()||"★"}return o})});
+ scan.texts.forEach(function(t,i){var v=val("t"+i).trim();if(v&&v!==t)out.texts[t]=v});
+ scan.images.forEach(function(t,i){var v=val("i"+i).trim();if(v&&v!==t)out.images[t]=v});
+ scan.links.forEach(function(t,i){var v=val("l"+i).trim();if(v&&v!==t)out.links[t]=v});
+ return out;
+}
+$("open").onclick=function(){
+ if(!$("pw").value){show("اكتب الرقم السري","err");return}
+ show("بيحمّل...","ok");
+ fetch("/api/store",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+  d=d||{};var has=d.products&&d.offers;
+  S={products:JSON.parse(JSON.stringify(has?d.products:DEFAULTS.products)),offers:JSON.parse(JSON.stringify(has?d.offers:DEFAULTS.offers)),extras:{hidden:(d.extras&&d.extras.hidden)||[]}};
+  LISTS.forEach(function(L){S.extras[L.k]=JSON.parse(JSON.stringify((d.extras&&d.extras[L.k])||LISTDEF[L.k]))});
+  cur={texts:d.texts||{},images:d.images||{},links:d.links||{},meta:d.meta||{}};
+  renderAll();
+  var fr=document.createElement("iframe");fr.style.cssText="position:absolute;width:1100px;height:800px;left:-5000px;top:0;visibility:hidden";fr.src="/?raw=1";
+  fr.onload=function(){setTimeout(function(){
+   try{buildExtra(scanSite(fr.contentDocument))}catch(e){show("مقدرتش أقرا باقي نصوص الموقع، بس الباقي يتعدل عادي","err")}
+   $("login").style.display="none";$("form").style.display="block";$("bar").style.display="block";if($("msg").className!=="err")$("msg").style.display="none";fr.remove()},2500)};
+  document.body.appendChild(fr);
+ }).catch(function(){show("مش قادر يحمّل البيانات، جرب تاني","err")})
+};
+$("save").onclick=function(){
+ var b=$("save");b.disabled=true;b.textContent="بيحفظ...";
+ fetch("/api/store",{method:"PUT",headers:{"content-type":"application/json","x-admin-password":$("pw").value},body:JSON.stringify(collect())})
+ .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
+  b.disabled=false;b.textContent="💾 حفظ";
+  if(x.s===200)show("✅ تم الحفظ. التعديل ظاهر دلوقتي لكل الناس (حدّث الموقع لو فاتح)","ok");
+  else if(x.s===401)show("❌ الرقم السري غلط. محفظش حاجة.","err");
+  else show("❌ في مشكلة في الأرقام أو الخانات. محفظش حاجة.","err");
+  window.scrollTo(0,0);
+ }).catch(function(){b.disabled=false;b.textContent="💾 حفظ";show("❌ مفيش نت أو مشكلة. محفظش حاجة.","err")})
+};
+</script></body></html>
