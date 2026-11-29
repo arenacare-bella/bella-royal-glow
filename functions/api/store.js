@@ -39,6 +39,7 @@ function cleanProduct(p, i) {
     description: str(p.description, 1500),
   };
   if (old > 0) out.oldPrice = old;
+  if (o.h) out.h = true;
   return out;
 }
 function cleanOffer(o, i) {
@@ -85,7 +86,7 @@ const SECTION_IDS = ["offers", "benefits", "why", "details", "reviews", "faq", "
 function cleanExtras(e) {
   const out = {};
   if (!e || typeof e !== "object") return out;
-  const lists = { benefits: [["t", 120], ["d", 300]], why: [["t", 120], ["d", 300]], reviews: [["n", 80], ["c", 600], ["i", 4]], faq: [["q", 300], ["a", 1500]], trust: [["t", 120]] };
+  const lists = { benefits: [["t", 120], ["d", 300], ["h", 1]], why: [["t", 120], ["d", 300], ["h", 1]], reviews: [["n", 80], ["c", 600], ["i", 4], ["h", 1]], faq: [["q", 300], ["a", 1500], ["h", 1]], trust: [["t", 120], ["h", 1]] };
   for (const [k, f] of Object.entries(lists)) {
     const v = cleanList(e[k], f, 40);
     if (v !== undefined) out[k] = v;
@@ -113,7 +114,7 @@ function cleanBlocks(arr) {
     const link = typeof b.btnLink === "string" && urlOk(b.btnLink) ? b.btnLink : "";
     const img = typeof b.image === "string" && imgOk(b.image) ? b.image : "";
     out.push({
-      id, type: BLOCK_TYPES.includes(b.type) ? b.type : "text",
+      h: !!b.h, id, type: BLOCK_TYPES.includes(b.type) ? b.type : "text",
       title: str(b.title, 200), text: str(b.text, 3000), image: img,
       btnText: str(b.btnText, 80), btnLink: link,
       bg: hex(b.bg), color: hex(b.color),
@@ -125,7 +126,7 @@ function cleanBlocks(arr) {
       cols: pick(String(b.cols), ["1", "2", "3"]) || "2",
       items: (Array.isArray(b.items) ? b.items.slice(0, 30) : []).map((it) => ({
         t: str(it && it.t, 200), d: str(it && it.d, 1500), q: str(it && it.q, 300), a: str(it && it.a, 1500),
-        image: typeof (it && it.image) === "string" && imgOk(it.image) ? it.image : "",
+        image: typeof (it && it.image) === "string" && imgOk(it.image) ? it.image : "", h: !!(it && it.h),
       })),
     });
   }
@@ -135,7 +136,7 @@ function cleanFields(arr) {
   if (!Array.isArray(arr)) return [];
   return arr.slice(0, 12).map((f) => ({
     label: str(f && f.label, 80), type: FIELD_TYPES.includes(f && f.type) ? f.type : "text",
-    options: str(f && f.options, 500), required: !!(f && f.required), placeholder: str(f && f.placeholder, 80),
+    options: str(f && f.options, 500), required: !!(f && f.required), placeholder: str(f && f.placeholder, 80), h: !!(f && f.h),
   })).filter((f) => f.label.trim() !== "");
 }
 function cleanDesign(d, blockIds) {
